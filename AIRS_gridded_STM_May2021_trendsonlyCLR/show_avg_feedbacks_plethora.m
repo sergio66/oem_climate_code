@@ -1,5 +1,12 @@
 cosrlat = cos(rlat'*pi/180);
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+disp(' ')
+do_avg_feedback5_umbc     %% used in trends paper, try 3 : (robustfit division)
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 disp(' ')
 do_avg_feedback1     %% crude attempt at zonal avg
 disp(' ')

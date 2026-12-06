@@ -49,6 +49,7 @@ else
   iEorMFstr = '/ERA5/reconstruct_era5_spectra_geo_rlat';
 end
 
+fprintf(1,'get_ERA5_trends_thermodynamic_and_spectral.m calling getdata_NWP with iNorD,iAorOrL.iNumYearsX = %2i %2i %2i \n',iNorD,iAorOrL,iNumYearsX);
 era5 = getdata_NWP(5,iNorD,iAorOrL,iNumYearsX);
 
 %% from get_the_model_spectral_trends.m

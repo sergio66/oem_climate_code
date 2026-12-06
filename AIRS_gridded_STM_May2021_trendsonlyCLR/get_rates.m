@@ -60,7 +60,9 @@ if driver.i16daytimestep < 0
         load h2645structure.mat
         junk = squeeze(mean_BT(ix,iy,:));
         junk = nedt_T0_T1(h.vchan,airs_noise,250*ones(h.nchan,1),real(junk));
+        airs_noiseTtrue(ix,iy,:) = junk;
       %}
+      %% see driver_put_together_QuantileChoose_trends.m for airs_noiseTtrue
       junk = squeeze(airs_noiseTtrue(ix,iy,:));
       N = 0.01 * 12000; %% assume 12000 obs per 16 day interval per tile, and d(quantile) ~ 0.01 ... 
       driver.rateset.unc_rates = junk/sqrt(N);
@@ -124,6 +126,7 @@ elseif driver.i16daytimestep > 0
   if strfind(driver.anomalyinfo.datafile,'_tile_')
     anom = load(driver.rateset.datafile);
     driver.rateset.rates = anom.btavgAnomFinal(:,driver.i16daytimestep);
+
     %anom_noise = load('noise_16day_avg_mission.mat');
     anom_noise = load('btn_avg.mat');
     anom_noise = squeeze(nanmean(squeeze(nanmean(anom_noise.btn_avg,1)),1));

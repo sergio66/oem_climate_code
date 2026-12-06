@@ -1,3 +1,18 @@
+%{
+I think this might be better
+  /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/clust_zonalavg_fits_quantiles.m
+Compare output of this code 
+    (driver_put_together_QuantileChoose_anomalies_zonalavg.m) 
+   /home/sergio/nogit/JUNK/TILES_saveresults/ANOMS_RAW/anomaly_iQAX_3_zonalavg_ALL_Q03_numyears_24.00_iNumAnomTimeSteps_548_D.mat
+against output of 
+    (/home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/clust_zonalavg_fits_quantiles.m) eg
+  /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/DATAObsStats_StartSept2002_CORRECT_LatLon/LatBin01/trendsNanomalies_zonalavg_fits_quantiles_LatBin01_timesetps_001_548_V1.mat
+%}
+
+disp('WARNING see /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/clust_zonalavg_fits_quantiles.m')
+%error('WARNING see /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/clust_zonalavg_fits_quantiles.m')
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 addpath0
 
 % addpath /home/sergio/MATLABCODE/COLORMAP
@@ -30,6 +45,7 @@ dirCode = '/home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs20
 dirData = '/home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/DATAObsStats_StartSept2002_CORRECT_LatLon/';
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 disp('see /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/driver_bt1231_timeseries_YY0MM0DD0_YYEMMEDDE_0001_4608.m')
 disp('ls -lt /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/driver_bt1231_timeseries_YY0MM0DD0_YYEMMEDDE_0001_4608.m')
 disp('-rw-rw-r-- 1 sergio pi_sergio 7221 Sep  3 13:24 /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/driver_bt1231_timeseries_YY0MM0DD0_YYEMMEDDE_0001_4608.m')
@@ -59,12 +75,19 @@ disp('Look at /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProf
 disp('Look at /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/clust_tile_anomalies_quantiles.m')
 disp('Look at /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/clust_tile_anomalies_quantiles.m')
 
+disp('Look at /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/clust_zonalavg_fits_quantiles.m')
+disp('Look at /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/clust_zonalavg_fits_quantiles.m')
+disp('Look at /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/clust_zonalavg_fits_quantiles.m')
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 load h2645structure.mat
 
 iNumYears = 20;    iNumAnomTimeSteps = 454; % 365/16 = 22.8125; floor(iNumYears*22.8125 - 2) = 454!!!! (about 23 timesteps/year, 2 are missing because of missing AIRS data)
 iNumYears = 21.75; iNumAnomTimeSteps = 496; % 365/16 = 22.8125; floor(iNumYears*22.8125 - 2) = 498!!!! (about 23 timesteps/year, 2 are missing because of missing AIRS data)
 iNumYears = 22;    iNumAnomTimeSteps = 500; % 365/16 = 22.8125; floor(iNumYears*22.8125 - 2) = 500!!!! (about 23 timesteps/year, 2 are missing because of missing AIRS data)
 iNumYears = 23;    iNumAnomTimeSteps = 525; % 365/16 = 22.8125; floor(iNumYears*22.8125 - 2) = 527!!!! (about 23 timesteps/year, 2 are missing because of missing AIRS data)
+iNumYears = 24;    iNumAnomTimeSteps = 548; % 365/16 = 22.8125; floor(iNumYears*22.8125 - 2) = 548!!!! (about 23 timesteps/year, 2 are missing because of missing AIRS data)
 
 iQAX = input('Enyter iQAX [1,3,4] 3=default : ');
 if length(iQAX) == 0
@@ -91,6 +114,9 @@ for jj = 1 : 64
     elseif iNumYears == 23
       fname = ['LatBin' num2str(jj,'%02d') '/LonBin' num2str(ii,'%02d') '/iQAX_' num2str(iQAX) '_fits_LonBin' num2str(ii,'%02d') '_LatBin' num2str(jj,'%02d')];
       fname = [dirData fname '_V1_Anomaly_TimeSteps525.mat'];
+    elseif iNumYears == 24
+      fname = ['LatBin' num2str(jj,'%02d') '/LonBin' num2str(ii,'%02d') '/iQAX_' num2str(iQAX) '_fits_LonBin' num2str(ii,'%02d') '_LatBin' num2str(jj,'%02d')];
+      fname = [dirData fname '_V1_Anomaly_TimeSteps548.mat'];
     else
       error('unknown iNumYears')
     end
@@ -105,13 +131,15 @@ disp(' ')
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%iHuge = -1;
-%iHuge = +1;
-%iHuge = input('Enter (-1/default) save one channel, all tiles, all timesteps or (+1) save all channels, all tiles, all timesteps (huge memory) or (+2) save f < 1650 cm-1, all timesteps (+3) 450 good channels : ');
-%if length(iHuge) == 0
-%  iHuge = -1;
-%end
-iHuge = +1; %% all channels
+% iHuge = -1;  %% one channel only
+% iHuge = +1;  %% all channels
+% iHuge = +2;  %% f < 1620 cm-1 LW and MW only
+% iHuge = +3;  %% 400 good QA channels
+% iHuge = input('Enter (-1/default) save one channel, all tiles, all timesteps or (+1) save all channels, all tiles, all timesteps (huge memory) or (+2) save f < 1650 cm-1, all timesteps (+3) 450 good channels : ');
+% if length(iHuge) == 0
+%   iHuge = -1;
+% end
+iHuge = +1; %% all channels, only allowed option here
 
 do_XX_YY_from_X_Y
 
@@ -134,7 +162,7 @@ coslat = cos(reshape(YY,4608,1)*pi/180)*ones(1,iNumAnomTimeStepsXYZ);
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 if iHuge == +1
-  disp('wow : lotsa lotsa memory! making the btanom and fluxanom ....')
+  disp('wow : lotsa lotsa memory! making the btanom and fluxanom .... 48 G')
   if iDorA > 0
     btanomD   = nan(2645,iNumAnomTimeStepsXYZ,64); %% too much memory!
     fluxanomD = nan(64,iNumAnomTimeStepsXYZ,length(RRTM_bands));
@@ -149,6 +177,8 @@ if iHuge == +1
   end
   monitor_memory_whos
   ind = 1 : 2645;
+else
+  error('only accept iHuge == +1 here')
 end
 
 bt1231_D = nan(1,64);
@@ -198,7 +228,9 @@ fprintf(1,'f2645(iChIX) --> h.vchan(ind(iXCh)) : %8.6f %8.6f \n',f2645(iChIX),h.
 %% this is irrelevant if using ALL channels of f < 620 cm-1 ... but is needed in case using only 480 great channels;
 %% this is irrelevant if using ALL channels of f < 620 cm-1 ... but is needed in case using only 480 great channels;
 %% this is irrelevant if using ALL channels of f < 620 cm-1 ... but is needed in case using only 480 great channels;
- 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 for jj = 1 : 64
   fprintf(1,' \n latbin %2i of 64  will loop over 72 lonbins .... \n',jj);
   figure(1); clf; plot(bt1231_D'); title('BT 1231 desc'); 
@@ -237,6 +269,9 @@ for jj = 1 : 64
     elseif iNumYears == 23
       fname = ['LatBin' num2str(jj,'%02d') '/LonBin' num2str(ii,'%02d') '/iQAX_' num2str(iQAX) '_fits_LonBin' num2str(ii,'%02d') '_LatBin' num2str(jj,'%02d')];
       fname = [dirData fname '_V1_Anomaly_TimeSteps525.mat'];      
+    elseif iNumYears == 24
+      fname = ['LatBin' num2str(jj,'%02d') '/LonBin' num2str(ii,'%02d') '/iQAX_' num2str(iQAX) '_fits_LonBin' num2str(ii,'%02d') '_LatBin' num2str(jj,'%02d')];
+      fname = [dirData fname '_V1_Anomaly_TimeSteps548.mat'];
     else
       error('unknown iNumYears')
     end
@@ -345,12 +380,23 @@ error('gslkjglkgjlksj')
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+disp('this is the core averaging code')
+disp('this is the core averaging code')
+disp('this is the core averaging code')
+disp('choose which     stand_alone_make_globalavg_and_*zonal*    you want to run :  ');
+disp('can eg load /home/sergio/nogit/JUNK/TILES_saveresults/ANOMS_RAW/anomaly_iQAX_3_zonalavg_ALL_Q03_numyears_23.00_iNumAnomTimeSteps_525_D.mat;  === see put_together_QuantileChoose_anomalies_plots_AND_save_D_zonalavg above')
+disp('  btanomD: [64x2645x523 double]')
+disp('  f_ind           2645x1                       10580  single')
+disp('  fluxanomD         64x523x14                3748864  double')
+disp('  rtimeD             1x523                      4184  double')
+disp('   64_average_anomalies_zonalavg, N_average_anomalies_zonalavg, tropics_N_zaverage_anomalies_zonal, TWP_and_N_average_anomalies_zonalavg')
+error('nyuk')
+
 iDoThis = -1;
 if iHuge > 0 & iDoThis > 0
   iX = 1;
   if iX > 0
     %% iQuant = 3;
-    Choose one of these
     
     stand_alone_make_globalavg_and_64_average_anomalies_zonalavg       %% global                       and 64 latbins, so you basically have to do all (64zonal+1global)*500timesteps = 32500 datapoints ugh!!! to see global, and then 64 zonal
 

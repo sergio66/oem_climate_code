@@ -1,4 +1,5 @@
-clear airsL3 era5 cmip6
+%% clear airsL3 era5 cmip6
+
 clear *spectral_olr
 clear nwp_spectral_trends_cmip6_era5_airsL3_umbc
 
@@ -70,6 +71,11 @@ if iRaw_or_Unc == -1
   update_deltaT_WV_O3_SKT_using_uncertainty
 end
 
+if ~exist('era5')
+  disp('Odd, should have been set at beginning of driver_gather_gridded_retrieval_results.m');
+  era5 = get_ERA5_trends_thermodynamic_and_spectral(min(iNumYears,23),iNorD);
+end
+
 disp(' ')
 disp('Done reading in MODEL/L3 (eg ERA5/AIRSL3/CMIP6 stuff ...')  
 junk = input('Do you want to compute OLR feedbacks using ecRad (-1 /+1 [all default]) : ');
@@ -85,5 +91,6 @@ if junk > 0
   %do_feedbacks
   %do_feedbacks_wrt_globalSST        %% 2024 when we stopped doing OLR for JGR paper, but lost t all in Oct 2025 disk crash
   do_feedbacks_wrt_globalSST_2026   %% 2026 when desperatley trying to recreate things
-  
+else
+  disp('doing nothing at all, bye for now')  
 end

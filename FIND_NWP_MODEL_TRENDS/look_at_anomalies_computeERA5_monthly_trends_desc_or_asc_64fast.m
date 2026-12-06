@@ -15,9 +15,10 @@ elseif nargin == 1
   iAnomOrTrend = +1;  %% only show basic anoms
 end
 
-addpath /home/sergio/MATLABCODE
-addpath /home/sergio/MATLABCODE_Git/COLORMAP/
-addpath /home/sergio/MATLABCODE_Git/COLORMAP/COLORBREWER/cbrewer/cbrewer
+% addpath /home/sergio/MATLABCODE
+% addpath /home/sergio/MATLABCODE_Git/COLORMAP/
+% addpath /home/sergio/MATLABCODE_Git/COLORMAP/COLORBREWER/cbrewer/cbrewer
+% addpath /home/sergio/MATLABCODE_Git/COLORMAP/LLS
 
 cmap = usa2;
 cmap = cbrewer('div', 'RdBu', 128);
@@ -26,7 +27,11 @@ cmap(cmap < 0) = 0; cmap(cmap > 1) = 1;
 cmap = flipud(cmap);
 jett = jet(128); jett(1,:) = 1;
 
-load ERA5_atm_data_2002_09_to_2024_08_trends_desc_64latbins.mat
+fERA5_trends_anoms = '../FIND_NWP_MODEL_TRENDS/MEAN_PROFILES/ERA5_atm_data_2002_09_to_2022_08_trends_desc_64latbins.mat';
+fERA5_trends_anoms = '../FIND_NWP_MODEL_TRENDS/MEAN_PROFILES/ERA5_atm_data_2002_09_to_2024_08_trends_desc_64latbins.mat';
+fERA5_trends_anoms = '../FIND_NWP_MODEL_TRENDS/MEAN_PROFILES/ERA5_atm_data_2002_09_to_2025_08_trends_desc_64latbins.mat';
+loader = ['load ' fERA5_trends_anoms];
+eval(loader)
 
 junkcnt = 0;
 for yyjunk = StartY : StopY
@@ -45,7 +50,7 @@ for yyjunk = StartY : StopY
 end
 yymm = yy + (mm-1)/12;
 
-plevs = load('/home/sergio/MATLABCODE/airslevels.dat');
+plevs = load('/home/sergio/git/matlabcode/airslevels.dat');
 plays = flipud(meanvaluebin(plevs));
 hgt   = p2h(plays)/1000;
 do_XX_YY_from_X_Y
@@ -67,42 +72,47 @@ if iAnomOrTrend > 0 | iAnomOrTrend == 0
   wah = squeeze(nanmean(anom64_ptemp(:,boo,:),2));
   pcolor(yymm,hgt,wah); shading interp; title('ERA5 2002/09-2024/08 T anomalies \newline between -45 S and 20 N'); colorbar; colormap(cmap); caxis([-1 +1]*2)
   xlim([2022-1/12 2022+2/12]); ylim([18 34]); ylabel('H [km]')
+  xlim([2022-4/12 2025+8/12]); ylim([18 34]); ylabel('H [km]')  
   
   iFig = iFig + 1; figure(iFig);
   boo = find(rlat >= -30 & rlat <= 10);
   wah = squeeze(nanmean(anom64_ptemp(:,boo,:),2));
   pcolor(yymm,hgt,wah); shading interp; title('ERA5 2002/09-2024/08 T anomalies \newline between -30S S and 10 N'); colorbar; colormap(cmap); caxis([-1 +1]*4)
   xlim([2022-1/12 2024-1/12]); ylim([16 38]); ylabel('H [km]')
+  xlim([2022-4/12 2025+8/12]); ylim([16 38]); ylabel('H [km]')
   
   iFig = iFig + 1; figure(iFig);
   boo = find(hgt <= 19,1);
   wah = squeeze(nanmean(anom64_ptemp(boo,:,:),1));
   pcolor(yymm,rlat,wah); shading interp; title('ERA5 2002/09-2024/08 T anomalies \newline at 19 km'); colorbar; colormap(cmap); caxis([-1 +1]*4)
   xlim([2022-1/12 2024-1/12]); ylim([-1 +1]*45); ylabel('Latitude')
+  xlim([2022-4/12 2025+8/12]); ylim([-1 +1]*45); ylabel('Latitude')
   
   iFig = iFig + 1; figure(iFig);
   boo = find(hgt <= 27,1);
   wah = squeeze(nanmean(anom64_ptemp(boo,:,:),1));
   pcolor(yymm,rlat,wah); shading interp; title('ERA5 2002/09-2024/08 T anomalies \newline at 27 km'); colorbar; colormap(cmap); caxis([-1 +1]*4)
   xlim([2022-1/12 2024-1/12]); ylim([-1 +1]*45); ylabel('Latitude')
-  
+  xlim([2022-4/12 2025+8/12]); ylim([-1 +1]*45); ylabel('Latitude')
+						
   iFig = iFig + 1; figure(iFig);
   boo = find(hgt <= 32,1);
   wah = squeeze(nanmean(anom64_ptemp(boo,:,:),1));
   pcolor(yymm,rlat,wah); shading interp; title('ERA5 2002/09-2024/08 T anomalies \newline at 32 km'); colorbar; colormap(cmap); caxis([-1 +1]*4)
   xlim([2022-1/12 2024-1/12]); ylim([-1 +1]*45); ylabel('Latitude')
-  
+  xlim([2022-4/12 2025+8/12]); ylim([-1 +1]*45); ylabel('Latitude')
+						
   iFig = iFig + 1; figure(iFig);
   boo = find(rlat >= -30 & rlat <= 13);
   wah = squeeze(nanmean(anom64_gas_1(:,boo,:),2));
   pcolor(yymm,hgt,wah); shading interp; title('ERA5 2002/09-2024/08 WV anomalies \newline between -30S S and +30 N'); colorbar; colormap(cmap); caxis([-1 +1]*0.25)
   xlim([2022-1/12 2024-1/12]); ylim([16 38]); ylabel('H [hgt]')
-  xlim([2022-1/12 2025-1/12]); ylim([10 25]); ylabel('H [hgt]')
+  xlim([2022-4/12 2025+8/12]); ylim([10 25]); ylabel('H [hgt]')
+  
 end
   
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-addpath /home/sergio/MATLABCODE_Git/COLORMAP/LLS
 load llsmap5
 
 if iAnomOrTrend < 0 | iAnomOrTrend == 0

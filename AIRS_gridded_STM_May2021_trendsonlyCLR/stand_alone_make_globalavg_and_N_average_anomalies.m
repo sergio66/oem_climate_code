@@ -303,33 +303,35 @@ look_for_anomalous_UTLS_WV
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%{
-%iSave = input('save so that can process anomalies with clust_run_retrieval_setlatbin_AIRS_loop_lonbin.m    -1/+1  : ');
-iSave = -1; 
+
+if iDorA == +1
+  yy = yyD; 
+  mm = mmD; 
+  dd = ddD; 
+  hh = hhD; 
+  rtime = rtimeD;
+  fout = ['anomalyD_globalavg_and_' num2str(length(newLatGrid)-1) '_averages_timeseries_Q' num2str(iQuant,'%02d') '_numyears_' num2str(iNumYears,'%6.2f') '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) ];
+else
+  yy = yyA; 
+  mm = mmA; 
+  dd = ddA; 
+  hh = hhA; 
+  rtime = rtimeA;
+  fout = ['anomalyA_globalavg_and_' num2str(length(newLatGrid)-1) '_averages_timeseries_Q' num2str(iQuant,'%02d') '_numyears_' num2str(iNumYears,'%6.2f') '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) ];
+end
+if iQAX == 3
+  fout = [fout '.mat'];                       %% orig, iQAX = 3
+else
+  fout = [fout '_iQAX_' num2str(iQAX) '.mat']; %% new
+end
+comment = 'see stand_alone_make_global_avg_and_N_averages_anomalies.m';
+comment = 'see stand_alone_make_globalavg_and_N_averages_anomalies.m';
+saver = ['save -v7.3 ' fout ' btavgAnomFinal yy mm dd hh rtime comment usethese newLatGrid anomavg'];
+
 disp('just load in the huge mat file with anomalies, and rerun make_globalavg_and_N_average_anomalies.m');  
+error('now do the saving .....')
+Save = input('save so that can process anomalies with clust_run_retrieval_setlatbin_AIRS_loop_lonbin.m    -1/+1  : ');
+iSave = -1; 
 if iSave > 0
-  if iDorA == +1
-    yy = yyD; 
-    mm = mmD; 
-    dd = ddD; 
-    hh = hhD; 
-    rtime = rtimeD;
-    fout = ['anomalyD_globalavg_and_' num2str(length(newLatGrid)-1) '_averages_timeseries_Q' num2str(iQuant,'%02d') '_numyears_' num2str(iNumYears,'%6.2f') '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) ];
-  else
-    yy = yyA; 
-    mm = mmA; 
-    dd = ddA; 
-    hh = hhA; 
-    rtime = rtimeA;
-    fout = ['anomalyA_globalavg_and_' num2str(length(newLatGrid)-1) '_averages_timeseries_Q' num2str(iQuant,'%02d') '_numyears_' num2str(iNumYears,'%6.2f') '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) ];
-  end
-  if iQAX == 3
-    fout = [fout '.mat'];                       %% orig, iQAX = 3
-  else
-    fout = [fout '_iQAX_' num2str(iQAX) '.mat']; %% new
-  end
-  comment = 'see stand_alone_make_global_avg_and_N_averages_anomalies.m';
-  saver = ['save -v7.3 ' fout ' btavgAnomFinal yy mm dd hh rtime comment usethese newLatGrid anomavg'];
   eval(saver);
 end
-%}

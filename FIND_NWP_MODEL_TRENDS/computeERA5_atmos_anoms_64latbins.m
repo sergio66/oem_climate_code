@@ -13,11 +13,11 @@ for ii = 1 : 64
     fprintf(1,'.')
   end
 
-  if isfield(all,'nwp_plevs')
+  if isfield(pall,'nwp_plevs')
     disp('doing N levs IP ptemp,rh trends, frac, ppmv and gg trends')
-    [mmmm,nnnn,oooo] = size(all.nwp_plevs);
+    [mmmm,nnnn,oooo] = size(pall.nwp_plevs);
     for ll = 1 : nnnn
-      data = squeeze(all.nwp_ptemp(:,ll,:));  
+      data = squeeze(pall.nwp_ptemp(:,ll,:));  
         data = reshape(data,mmmm,72,64); 
         data = squeeze(nanmean(data.*maskLF,2));
         data = data(:,ii);
@@ -29,7 +29,7 @@ for ii = 1 : 64
         anom64_nwp_ptemp(ll,ii,:) = NaN;
       end
 
-      data = squeeze(all.nwp_rh(:,ll,:));  
+      data = squeeze(pall.nwp_rh(:,ll,:));  
         data = reshape(data,mmmm,72,64);
         data = squeeze(nanmean(data.*maskLF,2));
         data = data(:,ii);
@@ -41,7 +41,7 @@ for ii = 1 : 64
         anom64_nwp_rh(ll,ii,:) = NaN; 
       end
 
-      data = squeeze(all.nwp_gas_1(:,ll,:));
+      data = squeeze(pall.nwp_gas_1(:,ll,:));
         data = reshape(data,mmmm,72,64);
         data = squeeze(nanmean(data.*maskLF,2));
         data = data(:,ii);
@@ -53,15 +53,15 @@ for ii = 1 : 64
         anom64_nwp_gg(ll,ii,:) = NaN; 
       end
 
-      data  = squeeze(all.nwp_gas_1(:,ll,:));
+      data  = squeeze(pall.nwp_gas_1(:,ll,:));
         data = reshape(data,mmmm,72,64);
         data = squeeze(nanmean(data.*maskLF,2));
         data = data(:,ii);
-      dataP = squeeze(all.nwp_plevs(:,ll,:));
+      dataP = squeeze(pall.nwp_plevs(:,ll,:));
         dataP = reshape(dataP,mmmm,72,64);
         dataP = squeeze(nanmean(dataP,2));
         dataP = dataP(:,ii);
-      dataT = squeeze(all.nwp_ptemp(:,ll,:));
+      dataT = squeeze(pall.nwp_ptemp(:,ll,:));
         dataT = reshape(dataT,mmmm,72,64);
         dataT = squeeze(nanmean(dataT,2));
         dataT = dataT(:,ii);
@@ -74,7 +74,7 @@ for ii = 1 : 64
         anom64_nwp_ppmv(ll,ii,:) = NaN; 
       end
 
-      data = squeeze(all.nwp_gas_1(:,ll,:));
+      data = squeeze(pall.nwp_gas_1(:,ll,:));
       data = reshape(data,mmmm,72,64);
       data = squeeze(nanmean(data.*maskLF,2));
       data = data(:,ii);
@@ -92,7 +92,7 @@ for ii = 1 : 64
   %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
   for ll = 1 : 100    
     disp('doing 100 layers OP ptemp,rh,gas_1,gas_3 trends')
-    data = squeeze(all.ptemp(:,ll,:));  
+    data = squeeze(pall.ptemp(:,ll,:));  
       data = reshape(data,mmmm,72,64);
       data = squeeze(nanmean(data.*maskLF,2));
       data = data(:,ii);
@@ -104,7 +104,7 @@ for ii = 1 : 64
       anom64_ptemp(ll,ii,:) = NaN; 
     end
 
-    data = squeeze(all.gas_1(:,ll,:));  
+    data = squeeze(pall.gas_1(:,ll,:));  
       data = reshape(data,mmmm,72,64);
       data = squeeze(nanmean(data.*maskLF,2));
       data = data(:,ii);
@@ -117,7 +117,7 @@ for ii = 1 : 64
       anom64_gas_1(ll,ii,:) = NaN; 
     end
 
-    data = squeeze(all.gas_3(:,ll,:));  
+    data = squeeze(pall.gas_3(:,ll,:));  
       data = reshape(data,mmmm,72,64);
       data = squeeze(nanmean(data.*maskLF,2));
       data = data(:,ii);
@@ -130,7 +130,7 @@ for ii = 1 : 64
       anom64_gas_3(ll,ii,:) = NaN; 
     end
 
-    data = squeeze(all.RH(:,ll,:));                             
+    data = squeeze(pall.RH(:,ll,:));                             
       data = reshape(data,mmmm,72,64);
       data = squeeze(nanmean(data.*maskLF,2));
       data = data(:,ii);
@@ -145,3 +145,7 @@ for ii = 1 : 64
 end
 fprintf(1,'\n')
 warning on
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+whos anom64*

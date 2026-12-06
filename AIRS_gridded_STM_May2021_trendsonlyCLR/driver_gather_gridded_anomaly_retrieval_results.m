@@ -18,6 +18,7 @@ addpath0
 
 addpath /home/sergio/git/matlabcode/COLORMAP/COLORBREWER/cbrewer/cbrewer/
 addpath /home/sergio/git/matlabcode/NANROUTINES/
+addpath /home/sergio/git/matlabcode/TIME/MOTTELER_CCAST_MOTMSC_TIME/
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%^
 
@@ -40,7 +41,13 @@ if strfind(anomalydatafile,'globalavg_and_tropics') | strfind(anomalydatafile,'g
 else
   iStartOffset = 2;
 end
-iStartOffset = input('Enter iStartOffset (1 for global, sometimes 2 for TRP, 3-24 for latbins, sometimes 2-65 for latbins) : ');
+disp('WARNING : driver_put_together_QuantileChoose_anomalies.m          --> stand_alone_make_globalavg_and_N_average_anomalies.m (each and every 72x64x500 timesteps)   is replaced????  by')
+disp('          driver_put_together_QuantileChoose_anomalies_zonalavg.m --> stand_alone_make_globalavg_and_N_average_anomalies_zonalavg.m  ((N+1)x525 timesteps)')
+disp('          driver_put_together_QuantileChoose_anomalies_zonalavg.m --> stand_alone_make_globalavg_and_64_average_anomalies_zonalavg.m ((64+1)x525 timesteps)')
+iStartOffset = input('Enter iStartOffset (2 [DEFAULT] if you only have [1=GLOBAL]only, 3 if you have [1=GLOBAL],[2=TRP]) : ');
+if length(iStartOffset) == 0
+  iStartOffset = 2;
+end
 
 disp('  ')
 disp('make sure you do this before starting Matlab, if you want to run ecRad!!! module load netCDF-Fortran/4.4.4-intel-2018b');
@@ -143,12 +150,12 @@ if ~exist('iaFound')
   lencdofs = nan(1,iNumAnomData);
   thedofs = nan(1,iNumAnomData);
 
-  results = nan(iNumAnomData,6);
+  results   = nan(iNumAnomData,6);
   resultsWV = nan(iNumAnomData,iNumLay);
   resultsT  = nan(iNumAnomData,iNumLay);
   resultsO3 = nan(iNumAnomData,iNumLay);
 
-  resultsunc = nan(iNumAnomData,6);
+  resultsunc   = nan(iNumAnomData,6);
   resultsWVunc = nan(iNumAnomData,iNumLay);
   resultsTunc  = nan(iNumAnomData,iNumLay);
   resultsO3unc = nan(iNumAnomData,iNumLay);
@@ -158,7 +165,7 @@ if ~exist('iaFound')
   fits              = nan(2645,iNumAnomData);
   componentfits     = nan(5,2645,iNumAnomData);
   nedt              = nan(2645,iNumAnomData);
-
+  rtime             = nan(1,iNumAnomData);
 end
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -185,10 +192,13 @@ for jj = 1 : (iNumAnomTiles)
     set_anom_outfilename    
     fname = [zanom_outdir '/Quantile' num2str(iQuantile,'%02d') '/test' num2str(iCnt) '.mat']; %% stored here before before July 2021, and fornew test comparisons
     if exist(fname) > 0
+      fnameExist = fname;
       iaaFound(ii,jj) = +1;
     end
   end
+  figure(1); clf; imagesc(iaaFound'); colorbar; title('Jobs found'); xlabel('iNumAnomTimeSteps'); ylabel('iNumAnomTiles'); pause(0.1)
 end
+
 fprintf(1,'found %6i of the expected %6i files \n',sum(iaaFound(:)),iNumAnomTimeSteps*(iNumAnomTiles))
 printarray([1:iNumAnomTiles; sum(iaaFound,1)]',['checking how many of the ' num2str(iNumAnomTimeSteps) ' have been made for the ' num2str(iNumAnomTiles) ' tiles']);
 figure(1); clf; imagesc(iaaFound'); colorbar; title('Jobs found'); xlabel('iNumAnomTimeSteps'); ylabel('iNumAnomTiles'); 
@@ -220,6 +230,10 @@ disp('ret to continue to reading in the files'); pause
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+disp('last file read in was ....')
+lser = ['!ls -lt ' fnameExist];
+eval(lser)
+
 iJunk = input('correct dates/names etc etc???  Proceed or quit (+1 default/-1) : ');
 if length(iJunk) == 0
   iJunk = +1;
@@ -243,10 +257,31 @@ iLoopXY = -1; %% loop over latbins, plot zonal avg each time after all 64 lats t
 
 iDoAgain = +1;
 iWarning = 0;
-if iLoopXY > 0
-  anomaly_read_loop_latbins
-else
-  anomaly_read_loop_lonbins
+
+[~,iNumAnomTimeStepsXYZ] = size(data_anom.btavgAnomFinal);
+iNumAnomTimeStepsXYZ = iNumAnomTimeStepsXYZ/iNumAnomTiles;
+
+[mmF,nnF] = size(iaaFound);
+numfound = length(find(iaaFound > 0));
+numfound = length(find(iaFound > 0));
+iRead = +1;
+iaFound = zeros(size(iaFound)); iaaFound = zeros(size(iaaFound));iRead = 1; iDoAgain = 1;
+while numfound < mmF*nnF & iRead > 0
+  if iLoopXY < 0
+    anomaly_read_loop_lonbins
+  else
+    anomaly_read_loop_latbins
+  end
+  numfound = length(find(iaaFound > 0));
+  numfound = length(find(iaFound > 0));
+  fprintf(1,'found %6i of %6i \n',numfound,mmF*nnF);
+  iRead = input('continue reading in files ? (-1/+1 default) ');
+  if length(iRead) == 0
+    iRead = 1;
+  end
+  if iRead > 0
+    iDoAgain = +1;
+  end
 end
 
 a = load(fnamelastloaded);
@@ -257,82 +292,26 @@ bah = nanmean(reshape(rtime,iNumAnomTimeSteps,iNumAnomTiles),2);
 yymmx = yyy + (mmm-1)/12 + (ddd-1)/12/30;
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-junk_globalavg_rawdata = data_anom.btavgAnomFinal(:,1:iNumAnomTimeSteps);
-junk_globalavg_spectral_deltan00 = spectral_deltan00(:,1:iNumAnomTimeSteps);
-for ii = 1 : 2645
-  P = nanpolyfit(1:iNumAnomTimeSteps,junk_globalavg_rawdata(ii,:),1);
-  trend_globalavg_raw(ii) = P(1)*365/16;
-  P = nanpolyfit(1:iNumAnomTimeSteps,junk_globalavg_spectral_deltan00(ii,:),1);
-  trend_globalavg(ii) = P(1)*365/16;
+if ~exist('dtime')
+  quick_dtime_for_anomalies
 end
 
-figure(2); clf; plot(f2645,trend_globalavg_raw,'b',f2645,trend_globalavg,'r'); title('Global Avg Quick dBT/dt'); plotaxis2; xlim([645 1620])
-  hl = legend('Raw from data','after CO2/CH4/N2O removed','location','best','fontsize',10);
-
-figure(3); clf; plot(f2645,trend_globalavg_raw*20,'b',f2645,trend_globalavg*20,'r',...
-                      f2645,data_anom.btavgAnomFinal(:,1),f2645,data_anom.btavgAnomFinal(:,iNumAnomTimeSteps)); title('Global Avg Quick dBT/dt'); plotaxis2; xlim([645 1620])
-  hl = legend('20 x (Raw data)','20 x (after CO2/CH4/N2O removed)','TimeStep 1','TimeStep Nyears','location','best','fontsize',10);
-
-figure(4); clf; 
-  plot(yymm,smooth(junk_globalavg_spectral_deltan00(i0723,:),23),'r.-',...
-       yymm,smooth(junk_globalavg_spectral_deltan00(i0900,:),23),'gx-',...
-       yymm,smooth(junk_globalavg_spectral_deltan00(i1305,:),23),'k.-',...
-       yymm,smooth(junk_globalavg_spectral_deltan00(i1419,:),23),'bo-',...
-       yymm,smooth(junk_globalavg_rawdata(i0723,:),23),'r--',...
-       yymm,smooth(junk_globalavg_rawdata(i0900,:),23),'y--',...
-       yymm,smooth(junk_globalavg_rawdata(i1305,:),23),'k--',...
-       yymm,smooth(junk_globalavg_rawdata(i1419,:),23),'c--',...
-       'linewidth',2)
-plotaxis2; hl = legend('723 CO2 (700 mb)','900 Window','1305 CH4','1419 WV (300 mb)','location','best','fontsize',8); xlim([2002 2025]);
-title('Fitted (obs-cal) data in thick \newline raw data in dashes')
-
-figure(5); clf
-  plot(yymm,save_cov_set.xb_trace(1:6,1:iNumAnomTimeSteps),'linewidth',2); hl = legend('CO2','N2O','CH4','CFC11','CFC12','ST','location','best');
-  set(gca,'fontsize',10); title('xb(trace gas + ST)');
-figure(5); clf
-  plot(yymm,save_cov_set.xf_trace(1:6,1:iNumAnomTimeSteps),'linewidth',2); hl = legend('CO2','N2O','CH4','CFC11','CFC12','ST','location','best');
-  set(gca,'fontsize',10); title('xfinal(trace gas + ST)');
-figure(5); clf
-  wah = save_cov_set.xf_trace(1:6,1:iNumAnomTimeSteps);
-  plot(yymm,wah(1,:),'b',yymm,wah(2,:),'m',yymm,wah(3,:),'g',yymm,wah(4,:),'y',yymm,wah(5,:),'k',yymm,wah(6,:),'r','linewidth',2); hold on; 
-  wah = save_cov_set.xb_trace(1:6,1:iNumAnomTimeSteps);
-  plot(yymm,wah(1,:),'b--',yymm,wah(2,:),'m--',yymm,wah(3,:),'g--',yymm,wah(4,:),'y--',yymm,wah(5,:),'k--',yymm,wah(6,:),'r--','linewidth',2); hold on; 
-  hl = legend('CO2','N2O','CH4','CFC11','CFC12','ST','location','best');
-  set(gca,'fontsize',10); title('xb(trace gas + ST)');
-
-figure(6); clf
-  plot(yymm,save_cov_set.xb_wvz(:,1:iNumAnomTimeSteps),'linewidth',2); set(gca,'fontsize',10); title('xb(WV)');
-figure(6); clf
-  plot(yymm,save_cov_set.xb_tzz(:,1:iNumAnomTimeSteps),'linewidth',2); set(gca,'fontsize',10); title('xb(TZ)');
-figure(6); clf
-  plot(yymm,save_cov_set.xb_ozz(:,1:iNumAnomTimeSteps),'linewidth',2); set(gca,'fontsize',10); title('xb(OZ)');
-
-figure(7); clf; 
-  rates_global = rates(:,1:iNumAnomTimeSteps);
-  fits_global  = fits(:,1:iNumAnomTimeSteps);
-  plot(f2645,nanmean(rates_global'-fits_global'),f2645,nanmean(rates_global')); plotaxis2; xlim([645 1620])
-    hl = legend('rates-fits','rates','location','best','fontsize',10); title('Global set')
-
-rates_global_sum = zeros(size(rates_global));
-fits_global_sum  = zeros(size(rates_global));
-for ii = iStartOffset : iNumAnomTiles
-  ind = (1:iNumAnomTimeSteps) + (ii-1)*iNumAnomTimeSteps;
-  coslat = cos(rlat(ii-iStartOffset+1)*pi/180);
-  rates_global_sum = coslat * rates(:,ind) + rates_global_sum;
-  fits_global_sum  = coslat * fits(:,ind) + fits_global_sum;
-end
-rates_global_sum = rates_global_sum/sum(cos(rlat*pi/180));
-fits_global_sum = fits_global_sum/sum(cos(rlat*pi/180));
-figure(8); clf
-  plot(f2645,nanmean(rates_global_sum'-fits_global_sum'),f2645,nanmean(rates_global_sum')); plotaxis2; xlim([645 1620])
-    hl = legend('rates-fits','rates','location','best','fontsize',10); title('Sum over latbins')
-  
-figure(9); clf
-  plot(f2645,nanmean(rates_global'-rates_global_sum'),f2645,nanmean(rates_global')); plotaxis2; xlim([645 1620])
-    hl = legend('rates- rates sum','rates','location','best','fontsize',10); title('Sum over latbins')
-
+quick_zonally_averaged_anomaly_plots
 disp('ret to continue to plot_anomalies_ALL'); pause
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%{
+%% see stand_alone_make_globalavg_and_64_average_anomalies_zonalavg.m
+mama_san    = load('/home/sergio/nogit/JUNK/TILES_saveresults/ANOMS_RAW/anomaly_iQAX_3_zonalavg_ALL_Q03_numyears_23.00_iNumAnomTimeSteps_525_D.mat');  %% the main file
+mama_output = load('anomalyA_zonalavg_globalavg_and_64_averages_timeseries_Q03_numyears_23.00_iNumAnomTimeSteps_525.mat');                             %% after running stand_alone_make_globalavg_and_64_average_anomalies_zonalavg.m
+iChan = find(f2645 >= 721,1);
+figure(10); clf; pcolor(mtime(1:length(dtime)),rlat,squeeze(mama_san.btanomD(:,iChan,:)));                   shading interp; colormap(usa2); colorbar; caxis([-1 +1]*2);
+%figure(11); clf; pcolor(mtime(1:length(dtime)),rlat,squeeze(mama_outout.btavgAnomFinal(:,iChan,:)));        shading interp; colormap(usa2); colorbar; caxis([-1 +1]*2);
+figure(11); clf; pcolor(mtime(1:length(dtime)),rlat,squeeze(rates_3D(iChan,:,iStartOffset:iNumAnomTiles))'); shading interp; colormap(usa2); colorbar; caxis([-1 +1]*2);
+figure(12); clf; pcolor(mtime(1:length(dtime)),rlat,squeeze(mama_san.btanomD(:,iChan,:))-squeeze(rates_3D(iChan,:,iStartOffset:iNumAnomTiles))'); shading interp; colormap(usa2); colorbar; caxis([-1 +1]*0.5);
+figure(12); clf; junk = (squeeze(mama_san.btanomD(:,iChan,:))-squeeze(rates_3D(iChan,:,iStartOffset:iNumAnomTiles))'); hist(junk(:),100)
+%}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -345,6 +324,23 @@ end
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 addpath ../FIND_NWP_MODEL_TRENDS/
+
+% function [] = look_at_anomalies_computeERA5_monthly_trends_desc_or_asc_64fast(iFig,iAnomOrTrend)
+% if nargin == 0
+%   iFig = 30;
+%   iAnomOrTrend = -1;  %% only show basic trends
+%   iAnomOrTrend = +1;  %% only show basic anoms
+%   iAnomOrTrend = +2;  %%      show many anoms
+%   iAnomOrTrend = 0;   %%      show anoms and trends
+%   iAnomOrTrend = +1;  %% only show basic anoms
+% elseif nargin == 1
+%   iAnomOrTrend = -1;  %% only show basic trends
+%   iAnomOrTrend = +1;  %% only show basic anoms
+%   iAnomOrTrend = +2;  %%      show many anoms
+%   iAnomOrTrend = 0;   %%      show anoms and trends
+%   iAnomOrTrend = +1;  %% only show basic anoms
+% end
+
 look_at_anomalies_computeERA5_monthly_trends_desc_or_asc_64fast(40,1);
 
 figure(46); ax = axis; figure(36); axis(ax)  %% WV 10-25 km, 2022 - 2025

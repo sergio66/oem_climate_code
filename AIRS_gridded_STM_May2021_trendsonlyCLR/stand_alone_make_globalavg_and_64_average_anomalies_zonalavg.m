@@ -8,10 +8,6 @@ addpath0
 % addpath /home/sergio/MATLABCODE/COLORMAP
 % addpath /home/sergio/MATLABCODE/TIME
 
-disp('just load in the huge mat file with anomalies, and rerun stand_alone_make_globalavg_and_N_average_anomalies_zonalavg.m');  
-disp('just load in the huge mat file with anomalies, and rerun stand_alone_make_globalavg_and_N_average_anomalies_zonalavg.m');  
-disp('just load in the huge mat file with anomalies, and rerun stand_alone_make_globalavg_and_N_average_anomalies_zonalavg.m');  
-
 %{ 
 %% these are made by driver_put_together_QuantileChoose_anomalies_zonalavg.m
 
@@ -24,13 +20,42 @@ disp('just load in the huge mat file with anomalies, and rerun stand_alone_make_
 %-rw-rw-r-- 1 sergio pi_strow  8593706139 Sep  1 15:33 /asl/s1/sergio/JUNK/                                anomaly_ALL_Q03_numyears_22.00_iNumAnomTimeSteps_500_A.mat
 
 %%%%% can use this as standalone %%%%%
+
+%% load in raw input
 load /asl/s1/sergio/JUNK/anomaly_iQAX_3_zonalavg_ALL_Q03_numyears_22.00_iNumAnomTimeSteps_500_D.mat
+load /home/sergio/nogit/JUNK/TILES_saveresults/ANOMS_RAW/anomaly_iQAX_3_zonalavg_ALL_Q03_numyears_23.00_iNumAnomTimeSteps_525_D.mat
 iDorA = +1; iQuant = 3;  %% Q0.90 for paper, iQAX = 3
 
+%% load in raw input
 load /asl/s1/sergio/JUNK/anomaly_iQAX_4_zonalavg_ALL_Q01_numyears_22.00_iNumAnomTimeSteps_500_D.mat
+load /home/sergio/nogit/JUNK/TILES_saveresults/ANOMS_RAW/anomaly_iQAX_3_zonalavg_ALL_Q03_numyears_23.00_iNumAnomTimeSteps_525_D.mat
+
+%% [sergio@chip-login1 AIRS_gridded_STM_May2021_trendsonlyCLR]$ grep -in 'anomalyA_zonalavg_globalavg_and_64_averages_timeseries_Q03_numyears_23.00_iNumAnomTimeSteps_525.ma' *.m
+%% grep: compute_or_load_ceres_olr_trends_new.m: No such file or directory
+%% grep: make_trends_anomalies_ceres_2022.m: No such file or directory
+%% grep: quickanom.m: No such file or directory
+%% set_anomaly_info.m:23:  anomalydatafile = 'anomalyA_zonalavg_globalavg_and_64_averages_timeseries_Q03_numyears_23.00_iNumAnomTimeSteps_525.mat'; %% needs 523*65/550 = 62 processors   btavgAnomFinal = [2645x33995] = 523*64 anomaly time series + 523*1 glob
+%% stand_alone_make_globalavg_and_64_average_anomalies_zonalavg.m:34:mama_output = load('anomalyA_zonalavg_globalavg_and_64_averages_timeseries_Q03_numyears_23.00_iNumAnomTimeSteps_525.mat');
+%% load in output after running this script code
+mama_output = load('anomalyA_zonalavg_globalavg_and_64_averages_timeseries_Q03_numyears_23.00_iNumAnomTimeSteps_525.mat');
+
+%% equivalent in driver_gather_gridded_anomaly_retrieval_results.m or in stand_alone_make_globalavg_and_64_average_anomalies_zonalavg.m
+%% window with stand_alone_make_globalavg_and_64_average_anomalies_zonalavg.m
+  ijunk = find(f_ind >= 1231,1); pcolor(1:523,1:64,squeeze(btanomD(:,ijunk,:))); shading interp; colorbar; colormap(usa2); caxis([-1 +1]*5);
+  ijunk = find(f_ind >= 1419,1); pcolor(1:523,1:64,squeeze(btanomD(:,ijunk,:))); shading interp; colorbar; colormap(usa2); caxis([-1 +1]*5);
+  ijunk = find(f_ind >= 721,1);  pcolor(1:523,1:64,squeeze(btanomD(:,ijunk,:))); shading interp; colorbar; colormap(usa2); caxis([-1 +1]*5);
+    wonk = mama_output.btavgAnomFinal(ijunk,:); wonk = reshape(wonk,523,65)'; wonk = wonk(2:65,:); pcolor(1:523,1:64,wonk); shading interp; colorbar; colormap(usa2); caxis([-1 +1]*5);
+    pcolor(1:523,1:64,wonk-squeeze(btanomD(:,ijunk,:))); shading interp; colorbar; colormap(usa2); caxis([-1 +1]*5);
+%% window with driver_gather_gridded_anomaly_retrieval_results.m
+  ijunk = find(f2645 >= 1231,1); pcolor(1:523,1:64,squeeze(rates_3D(ijunk,2:65,:))); shading interp; colorbar; colormap(usa2); caxis([-1 +1]*5);
+  ijunk = find(f2645 >= 1419,1); pcolor(1:523,1:64,squeeze(rates_3D(ijunk,2:65,:))); shading interp; colorbar; colormap(usa2); caxis([-1 +1]*5);
+  ijunk = find(f2645 >= 721,1);  pcolor(1:523,1:64,squeeze(rates_3D(ijunk,2:65,:))); shading interp; colorbar; colormap(usa2); caxis([-1 +1]*5);
+%% equivalent in driver_gather_gridded_anomaly_retrieval_results.m or in stand_alone_make_globalavg_and_64_average_anomalies_zonalavg.m
+
+
 iDorA = +1; iQuant = 1;  %% Q00  = allsky avg
 
-stand_alone_make_globalavg_and_N_average_anomalies_zonalavg
+stand_alone_make_globalavg_and_64_average_anomalies_zonalavg
 %} 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -51,6 +76,10 @@ stand_alone_make_globalavg_and_N_average_anomalies_zonalavg
 %%    first element : integral is 2*pi/2 ~ 3.14        (2*pi for azimuth, and 1/2 for mu du)
 %%    second element : we need 0 to 600 cm-1; the radiance at 600 is typically 120 mW/m2/sr/cm1-1
 %%      so that triangle is 1/2 base height = (1/2) * (600) *  (110/1000) * 2 * pi /2 = 103 W/m2
+
+disp('just load in the huge mat file with anomalies, and rerun stand_alone_make_globalavg_and_64_average_anomalies_zonalavg.m');  
+disp('just load in the huge mat file with anomalies, and rerun stand_alone_make_globalavg_and_64_average_anomalies_zonalavg.m');  
+disp('just load in the huge mat file with anomalies, and rerun stand_alone_make_globalavg_and_64_average_anomalies_zonalavg.m');  
 
 if iDorA > 0
   if ~exist('daysSince2002A')
@@ -336,37 +365,37 @@ look_for_anomalous_UTLS_WV_zonalavg
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%{
+if iDorA == +1
+  yy = yyD; 
+  mm = mmD; 
+  dd = ddD; 
+  hh = hhD; 
+  rtime = rtimeD;
+  fout = ['anomalyD_zonalavg_globalavg_and_' num2str(length(newLatGrid)-1) '_averages_timeseries_Q' num2str(iQuant,'%02d') '_numyears_' num2str(iNumYears,'%6.2f') '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) ];
+else
+  yy = yyA; 
+  mm = mmA; 
+  dd = ddA; 
+  hh = hhA; 
+  rtime = rtimeA;
+  fout = ['anomalyA_zonalavg_globalavg_and_' num2str(length(newLatGrid)-1) '_averages_timeseries_Q' num2str(iQuant,'%02d') '_numyears_' num2str(iNumYears,'%6.2f') '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) ];
+end
+if iQAX == 3
+  fout = [fout '.mat'];                       %% orig, iQAX = 3
+else
+  fout = [fout '_iQAX_' num2str(iQAX) '.mat']; %% new
+end
+comment = 'see driver_put_together_QuantileChoose_anomalies_zonalavg.m --> stand_alone_make_globalavg_and_64_average_anomalies_zonalavg.m';
+saver = ['save -v7.3 ' fout ' btavgAnomFinal yy mm dd hh rtime comment usethese newLatGrid anomavg'];
+
+error('now do the saving .....')
 iSave = -1; 
 iSave = input('save so that can process anomalies with clust_run_retrieval_setlatbin_AIRS_loop_lonbin.m    -1/+1  : ');
 if iSave > 0
-  if iDorA == +1
-    yy = yyD; 
-    mm = mmD; 
-    dd = ddD; 
-    hh = hhD; 
-    rtime = rtimeD;
-    fout = ['anomalyD_zonalavg_globalavg_and_' num2str(length(newLatGrid)-1) '_averages_timeseries_Q' num2str(iQuant,'%02d') '_numyears_' num2str(iNumYears,'%6.2f') '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) ];
-  else
-    yy = yyA; 
-    mm = mmA; 
-    dd = ddA; 
-    hh = hhA; 
-    rtime = rtimeA;
-    fout = ['anomalyA_zonalavg_globalavg_and_' num2str(length(newLatGrid)-1) '_averages_timeseries_Q' num2str(iQuant,'%02d') '_numyears_' num2str(iNumYears,'%6.2f') '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) ];
-  end
-  if iQAX == 3
-    fout = [fout '.mat'];                       %% orig, iQAX = 3
-  else
-    fout = [fout '_iQAX_' num2str(iQAX) '.mat']; %% new
-  end
-  comment = 'see stand_alone_make_global_avg_and_N_averages_anomalies_zonalavg.m';
-  saver = ['save -v7.3 ' fout ' btavgAnomFinal yy mm dd hh rtime comment usethese newLatGrid anomavg'];
   eval(saver);
   fprintf(1,'saving to %s \n',fout)
   lser = ['! ls -lth ' fout]; eval(lser)  
 end
-%}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

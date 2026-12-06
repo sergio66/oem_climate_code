@@ -353,48 +353,48 @@ iCnt = 1;
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%modis_ceres_era5_anoms
+% modis_ceres_era5_anoms
 
-%do_ceres_vs_umbc_anomalies_zonalavg
+% do_ceres_vs_umbc_anomalies_zonalavg
 
-%look_for_anomalous_UTLS_WV_zonalavg
+% look_for_anomalous_UTLS_WV_zonalavg
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%{
+iQAX = 3; %% MAKE SURE THIS IS CORRECT ?????
+
+if iDorA == +1
+  yy = yyD; 
+  mm = mmD; 
+  dd = ddD; 
+  hh = hhD; 
+  rtime = rtimeD;
+  fout = ['anomalyD_zonalavg_globalavg_and_TWPlat35_and_' num2str(length(newLatGrid)-1) '_averages_timeseries_Q' num2str(iQuant,'%02d') '_numyears_' num2str(iNumYears,'%6.2f') '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) ];
+else
+  yy = yyA; 
+  mm = mmA; 
+  dd = ddA; 
+  hh = hhA; 
+  rtime = rtimeA;
+  fout = ['anomalyA_zonalavg_globalavg_and_TWPlat35_and_' num2str(length(newLatGrid)-1) '_averages_timeseries_Q' num2str(iQuant,'%02d') '_numyears_' num2str(iNumYears,'%6.2f') '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) ];
+end
+if iQAX == 3
+  fout = [fout '.mat'];                       %% orig, iQAX = 3
+else
+  fout = [fout '_iQAX_' num2str(iQAX) '.mat']; %% new
+end
+comment = 'see stand_alone_make_globalavg_and_TWP_and_N_average_anomalies_zonalavg.m';
+saver = ['save -v7.3 ' fout ' btavgAnomFinal yy mm dd hh rtime comment usethese newLatGrid anomavg'];
+
+error('now do the saving .....')
 iSave = -1; 
 iSave = input('save so that can process anomalies with clust_run_retrieval_setlatbin_AIRS_loop_lonbin.m    -1/+1  : ');
 if iSave > 0
-  iQAX = 3 %% MAKE SURE THIS IS CORRECT ?????
-
-  if iDorA == +1
-    yy = yyD; 
-    mm = mmD; 
-    dd = ddD; 
-    hh = hhD; 
-    rtime = rtimeD;
-    fout = ['anomalyD_zonalavg_globalavg_and_TWPlat35_and_' num2str(length(newLatGrid)-1) '_averages_timeseries_Q' num2str(iQuant,'%02d') '_numyears_' num2str(iNumYears,'%6.2f') '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) ];
-  else
-    yy = yyA; 
-    mm = mmA; 
-    dd = ddA; 
-    hh = hhA; 
-    rtime = rtimeA;
-    fout = ['anomalyA_zonalavg_globalavg_and_TWPlat35_and_' num2str(length(newLatGrid)-1) '_averages_timeseries_Q' num2str(iQuant,'%02d') '_numyears_' num2str(iNumYears,'%6.2f') '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) ];
-  end
-  if iQAX == 3
-    fout = [fout '.mat'];                       %% orig, iQAX = 3
-  else
-    fout = [fout '_iQAX_' num2str(iQAX) '.mat']; %% new
-  end
-  comment = 'see stand_alone_make_globalavg_and_TWP_and_N_average_anomalies_zonalavg.m';
-  saver = ['save -v7.3 ' fout ' btavgAnomFinal yy mm dd hh rtime comment usethese newLatGrid anomavg'];
   eval(saver);
   fprintf(1,'saving to %s \n',fout)
 end
-%}
 
 %{
 clear all

@@ -105,6 +105,9 @@ if driver.i16daytimestep > 0 & topts.dataset < 30
   iCovSetNumber = 20.2;  %% did it for 20 year rates 2002/09 to 2022/08 dataset=9,Q=05, ocb_set = 0 (obs) gives great results == OBS spectral trends, Q01-05 (ie we include 0.97 to 1.0 instead of 0.97 to 0.98)
   do_the_cov_set_numbers  
 
+  iCovSetNumber = 23;    %% did it for 23 year rates 2002/09 to 2025/08 dataset=18,Q=05, ocb_set = 0 (obs) gives great results == OBS spectral trends, Q01-05 (ie we include 0.97 to 1.0 instead of 0.97 to 0.98)
+  do_the_cov_set_numbers  
+
   %% this is pretty good now
   %cov_set(11:13) = cov_set(11:13) / 100;      %% try for some Temperature upper atm wiggles, not enough
   %cov_set(11:13) = cov_set(11:13) / 10000;    %% try for some Temperature upper atm wiggles, pretty good!!!! Sept 9, 2024 9 am, commit 6067ec1cec3cf8e4610786581c334eadbf367f5e (HEAD -> sergio, github/sergio), 
@@ -124,16 +127,41 @@ if driver.i16daytimestep > 0 & topts.dataset < 30
 %  cov_set([3 6])   = cov_set([3 6])*10;       %% loosen upper atm
   %%% this is on the right track but still a little too tight for both WV and T    Oct 06, 2024
 
+%% >>>>>
   %%% this is on the right track but still a little too tight for both WV and T   Oct 06, 2024, 6 pm  for driver.oem.reg_type = 'reg_and_cov';
 %  cov_set([11 12 13]) = cov_set([11 12 13]) / 5000;    %% try for some Temperature upper atm wiggles, %% try for some water stability otherwise too much
-%  cov_set([3 6])   = cov_set([3 6])*500;       %% loosen upper atm
+%  cov_set([3 6])   = cov_set([3 6])*500;       %% loosen upper atm, too loose
+%  cov_set([2 5])   = cov_set([2 5])*500;       %% loosen lower atm, too loose
+%
+%  cov_set([11 12 13]) = cov_set([11 12 13]) / 5000;    %% try for some Temperature upper atm wiggles, %% try for some water stability otherwise too much
+%  cov_set([3 6])   = cov_set([3 6])*10;       %% loosen WV/T upper atm, but WV ends up too loose
+%  cov_set([2 5])   = cov_set([2 5])*10;       %% loosen WV/T lower atm, but WV too loose
+%
+% this one is not too bad for iCovSetNumber = 23
+%  cov_set([11 12 13]) = cov_set([11 12 13]) / 1000;    %% try for some Temperature upper atm wiggles, %% try for some water stability otherwise too much
+%  cov_set([5 6])   = cov_set([5 6])*1.5;               %% loosen WV lower/upper atm
+%  cov_set([2  ])   = cov_set([2  ])*2;                 %% loosen   T lower/upper atm
+%  cov_set([  3])   = cov_set([  3])*5;                 %% loosen   T lower/upper atm
+%
+% this one is not too bad for iCovSetNumber = 23
+  cov_set([11 12 13]) = cov_set([11 12 13]) / 1000 / 2;    %% try for some Temperature upper atm wiggles, %% try for some water stability otherwise too much
+  cov_set([5 6])   = cov_set([5 6])*1.5*2;                 %% loosen WV lower/upper atm
+  cov_set([2  ])   = cov_set([2  ])*2*2;                   %% loosen   T lower/upper atm
+  cov_set([  3])   = cov_set([  3])*5*2;                   %% loosen   T lower/upper atm
   %%% this is on the right track but still a little too tight for both WV and T   Oct 06, 2024, 6 pm  for driver.oem.reg_type = 'reg_and_cov';
+%% >>>>>
 
   %%% this is on the right track but still a little too tight for both WV and T   Oct 06, 2024, 6 pm  for driver.oem.reg_type = 'cov';
-  cov_set([2 3 8 9]) = cov_set([2 3 8 9]) / 10 /0.95;  %% cov only
-  cov_set([5 6])     = cov_set([5 6]) / 05 /0.95;      %% cov only
+%  cov_set([2 3 8 9]) = cov_set([2 3 8 9]) / 10 /0.95;  %% cov only
+%  cov_set([5 6])     = cov_set([5 6]) / 05 /0.95;      %% cov only
   %%% this is on the right track but still a little too tight for both WV and T   Oct 06, 2024, 6 pm  for driver.oem.reg_type = 'cov';
 
+%  iCovSetNumber = 23;    %% did it for 23 year rates 2002/09 to 2025/08 dataset=18,Q=05, ocb_set = 0 (obs) gives great results == OBS spectral trends, Q01-05 (ie we include 0.97 to 1.0 instead of 0.97 to 0.98)
+%  do_the_cov_set_numbers  
+
+  %%%%%%%%%%%%%%%%%%%%%%%%%
+  printarray(cov_set)
+  %%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 elseif driver.i16daytimestep < 0 & topts.dataset < 30
@@ -509,10 +537,13 @@ elseif settings.set_tracegas == 1 & settings.co2lays == 1 & driver.i16daytimeste
   %% commit 9c6e18ab014aed371bacc19ecb68594cd2f7c568 (HEAD -> sergio, github/sergio)  9/8/24
   % fmatd(1:5) = fmatd0(1:5)*1e-3;  %% new, Sept 2024  -- kept the xb(CO2,N2O,CH4,CFC11,CFC12) unchanged!!!! but jacs are the kcarta midtime trend (ie same for every time step)
   % fmatd(1:5) = fmatd0(1:5)*1e-1;  %% new, Sept 2024  -- the xb(CO2,N2O,CH4,CFC11,CFC12) wiggles a little, CH4 moves quite a bit!!!! Nice!!! but jacs are the kcarta midtime trend (ie same for every time step)
+
   fmatd(1:3) = fmatd0(1:3)*1e-2;    %% new, Oct  2024  -- the xb(CO2,N2O,CH4,CFC11,CFC12) wiggles a little, CH4 moves quite a bit!!!! Nice!!! but jacs are the sarta analytic at every time step
   fmatd(4:5) = fmatd0(4:5)*1e-2;    %% new, Oct  2024  -- the xb(CO2,N2O,CH4,CFC11,CFC12) wiggles a little, CH4 moves quite a bit!!!! Nice!!! but jacs are the sarta analytic at every time step
+  %fmatd(1:6) = fmatd0(1:6)*1;      %% new, Nov 2026 -- therse are anomalies, free them!
 
 end
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 

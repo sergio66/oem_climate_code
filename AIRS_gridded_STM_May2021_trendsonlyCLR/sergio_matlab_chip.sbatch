@@ -1,5 +1,10 @@
 #!/bin/bash
 #
+# see eg rmer_rerun_all.sc
+#
+# ls -lt  Output/Quantile03/test*.mat | wc -l       quite a few eg 523 anomtimesteps x (64 latbins + 1 global avg) = 33995
+# /bin/rm Output/Quantile03/test*.mat
+#
 # clust_run_retrieval_latbins_AIRS_iasitimespan_loop_anomaly.m clust_run_retrieval_setlatbin_AIRS_loop_lonbin.m
 #   can take two arguments, first one is switch for 1,2,3,4,5,6,7 and second is +/-1 for D/N or forward/backward
 #
@@ -48,6 +53,24 @@
 ########################################################################
 ########################################################################
 ########################################################################
+
+
+## >>>>>>>>>>>>>>>>>>>>>>>>> ########################################################################
+##  
+##  To preempt other users, you need to use...
+##  
+##  #SBATCH --account=pi_strow
+##  #SBATCH --cluster=chip-cpu
+##  #SBATCH --qos=pi_strow
+##  #SBATCH --partition=pi_strow
+##  
+##  These SBATCH flags will allow your job to preempt jobs running from groups
+##  other than pi_strow on c24-52.
+##  
+##  For additional information/examples about contributor preemption, checkout this wiki page:
+##  https://umbc.atlassian.net/wiki/spaces/faq/pages/1249509377/chip+Partitions+and+Usage#Contributors-can-run
+##  
+##  # >>>>>>>>>>>>>>>>>>>>>>>>> ########################################################################
 
 #SBATCH --job-name=ANOMALYorTREND     ## name
 #SBATCH -N1                           ## number of job step is to be allocated per instance of matlab

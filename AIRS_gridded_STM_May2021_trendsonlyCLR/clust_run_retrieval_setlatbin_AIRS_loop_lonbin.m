@@ -147,8 +147,11 @@ else
     JOB = 2;
     JOB = 45;
     JOB = 32;
-    JOB = 1;
     JOB = 35;    
+    JOB = 1;
+
+    JOB = 32*500; %% anomaly NAH
+    JOB = 32;     %% anomaly
   end
 end
 
@@ -189,6 +192,7 @@ iDebug = -1;
 %iDebug = 10
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 %{
 %% see ../FIN_NWP_TRENDS/ : driver_compare_trends_Day_vs_Night.m --> prep_colWV_T_WV_trends_Day_vs_Night --> get_umbc_day_night_name.m
 umbc_night_file  = '/asl/s1/sergio/JUNK/smallgather_tileCLRnight_SEQN_dataset09_Q03_newERA5_2021jac>> tartwith0_50fatlayers_CarbonTrackerCO2_test2F_const_dlnPdST_clrjac_removeemisstrends.mat';
@@ -196,6 +200,7 @@ oldresults = load(umbc_night_file);
 %}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 %{
 moo0 = load('SyntheticTimeSeries_ERA5_AIRSL3_CMIP6/ERA5_SARTA_SPECTRAL_RATES/KCARTA_latbin22/sarta_spectral_trends_const_tracegas_latbin22_2002_09_2022_08.mat');
 moo1 = load('SyntheticTimeSeries_ERA5_AIRSL3_CMIP6/ERA5_SARTA_SPECTRAL_RATES/all_4608_desc_2002_09_2022_08.mat');
@@ -208,6 +213,9 @@ obs_n = fUMBC_n.rates;
 fUMBC_n = fUMBC_n.fits;
 plot(f,moo0.thesave.xtrend(:,20),'b',f,moo1.trend(:,1532),'r',f,fMERRA2.trend(:,1532),'g',f,obs_n(:,1532),'k'); plotaxis2; xlim([640 1630])  %% 20 is the lonbin, 22 is the latbin ... JOBJOBJOB = 1532 = (22-1)*72+20
 %}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 driver.iTrendOrAnomaly = +1;   %% trends
@@ -256,11 +264,11 @@ if driver.iTrendOrAnomaly > 0
   %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
   
   %% the dawn of the phoenix chip in June 2026, after the Oct 2025 apocalypse
-  ia_OorC_DataSet_Quantile = [+0 19 03 -9999]; %% ocb_set = 0 : AIRSL1C obs fit, dataset = 19, iQuantile = 03    23 year rates, 2002/09-2025/08 AIRS obs Q(0.90-->1)    
-  ia_OorC_DataSet_Quantile = [+0 20 03 -9999]; %% ocb_set = 0 : AIRSL1C obs fit, dataset = 20, iQuantile = 03    20 year rates, 2003/01-2022/12 AIRS obs Q(0.90-->1)
-
   ia_OorC_DataSet_Quantile = [+1 09 03 -9999]; %% ocb_set = 0 : AIRSL1C obs fit, dataset = 09, iQuantile = 03    20 year rates, 2002/09-2022/08 ERA5 calc Q(0.90-->1)  
   ia_OorC_DataSet_Quantile = [+0 09 03 -9999]; %% ocb_set = 0 : AIRSL1C obs fit, dataset = 20, iQuantile = 03    20 year rates, 2002/09-2025/08 AIRS obs Q(0.90-->1)  
+
+  ia_OorC_DataSet_Quantile = [+0 20 03 -9999]; %% ocb_set = 0 : AIRSL1C obs fit, dataset = 20, iQuantile = 03    20 year rates, 2003/01-2022/12 AIRS obs Q(0.90-->1) instead of 2002/09 to 2022/08
+  ia_OorC_DataSet_Quantile = [+0 19 03 -9999]; %% ocb_set = 0 : AIRSL1C obs fit, dataset = 19, iQuantile = 03    23 year rates, 2002/09-2025/08 AIRS obs Q(0.90-->1)    
 
 elseif driver.iTrendOrAnomaly < 0
   %% see driver_put_together_QuantileChoose_anomalies_zonalavg.m --> driver_stand_alone_make_globalavg_TWP_and_N_average_anomalies_zonalavg.m
@@ -317,6 +325,8 @@ JOBTYPE = -1000;  %%% uncomment this when trying to fit for linear rates!!! fix 
 %   iDoAnomalyOrRates = +1;  %% do the anomalies
 % end
 
+driver.JOB = JOB;
+
 %---------------------------------------------------------------------------
 % Doing debug?
  driver.debug = false;
@@ -371,8 +381,8 @@ for iInd = iXX1 : idX : iXX2
   %% so this is really iInd into 1:4608, 72 at a time
   disp(' ')
 
-%------------------------------------------------------------------------
-%% <<<<<<<    no real need to touch any of this  >>>>>>>>
+  %------------------------------------------------------------------------
+  %% <<<<<<<    no real need to touch any of this  >>>>>>>>
   %% DO NOT PUT TOPTS HERE, put TOPTS LATER after change_important_topts_settings is called
   %% DO NOT PUT TOPTS HERE, put TOPTS LATER after change_important_topts_settings is called
   %% DO NOT PUT TOPTS HERE, put TOPTS LATER after change_important_topts_settings is called
@@ -405,17 +415,39 @@ for iInd = iXX1 : idX : iXX2
 
     driver.anomalyinfo.fatprofilebin  = mapAnomData_to_processor(iInd,1);  %% NEW when doing about 10 anomaly time series, from get_anomaly_processors (1) GLOBAL (2) TROICAL (3-30) FAT LATBINS
 
-    junkx = load(anomalydatafile,'usethese');
-    driver.anomalyinfo.latbin  = mapAnomData_to_processor(iInd,1);  %% NEW when doing about 10 anomaly time series, from get_anomaly_processors
-    driver.anomalyinfo.latbin = ceil(nanmean(junkx.usethese{mapAnomData_to_processor(iInd,1)}));
-    driver.anomalyinfo.lonbin  = 36;
+    if length(strfind(anomalydatafile,'ANOM64')) == 0 | length(strfind(anomalydatafile,'zonalavg')) > 0
+      %% these are zonally averaged made using driver_put_together_QuantileChoose_anomalies_zonalavg.m
 
-    driver.anomalyinfo.i4608eqv = (driver.anomalyinfo.latbin-1)*72 + driver.anomalyinfo.lonbin; 
-    driver.anomalyinfo.timesteps = iNumAnomTimeSteps;
-    driver.anomalyinfo.numtiles  = iNumAnomTiles;
-    driver.anomalyinfo.location  = iInd;
-    driver.iibin = (driver.anomalyinfo.latbin - 1)*72 + driver.anomalyinfo.lonbin; 
+      disp('  get_anom_data_V0.m ; oh boy, placeholder anom_noise.btn_avg for now')
+      disp('  get_anom_data_V0.m ; oh boy, placeholder anom_noise.btn_avg for now')
+      disp('  get_anom_data_V0.m ; oh boy, placeholder anom_noise.btn_avg for now')
 
+      junkx = load(anomalydatafile,'usethese');
+      driver.anomalyinfo.latbin  = mapAnomData_to_processor(iInd,1);  %% NEW when doing about 10 anomaly time series, from get_anomaly_processors
+      driver.anomalyinfo.latbin = ceil(nanmean(junkx.usethese{mapAnomData_to_processor(iInd,1)}));
+      driver.anomalyinfo.lonbin  = 36;
+  
+      driver.anomalyinfo.i4608eqv = (driver.anomalyinfo.latbin-1)*72 + driver.anomalyinfo.lonbin; 
+      driver.anomalyinfo.timesteps = iNumAnomTimeSteps;
+      driver.anomalyinfo.numtiles  = iNumAnomTiles;
+      driver.anomalyinfo.location  = iInd;
+      driver.iibin = (driver.anomalyinfo.latbin - 1)*72 + driver.anomalyinfo.lonbin; 
+    else
+      %% these are individual tile made using driver_put_together_QuantileChoose_anomalies.m
+      
+      error('there are 4608 tiles ... into 64 latbins. Each latbin has 72 lonbins x 600 steps. So you better parse this correctly')
+      
+      driver.anomalyinfo.latbin  = mapAnomData_to_processor(iInd,1);  %% NEW when doing about 10 anomaly time series, from get_anomaly_processors
+      junk = findstr(anomalydatafile,'_');
+      driver.anomalyinfo.latbin = str2num(anomalydatafile(moo(2)+1:moo(3)-1));
+      driver.anomalyinfo.lonbin  = JOB;
+  
+      driver.anomalyinfo.i4608eqv = (driver.anomalyinfo.latbin-1)*72 + driver.anomalyinfo.lonbin; 
+      driver.anomalyinfo.timesteps = iNumAnomTimeSteps;
+      driver.anomalyinfo.numtiles  = iNumAnomTiles;
+      driver.anomalyinfo.location  = iInd;
+      driver.iibin = (driver.anomalyinfo.latbin - 1)*72 + driver.anomalyinfo.lonbin;
+    end
   elseif driver.iTrendOrAnomaly == +1  
     driver.i16daytimestep = -1;   %% for the rates, not anomalies, RUN BY HAND BY UN-COMMENTING THIS LINE and 
                                   %% on top JOB = 1000, in change_important_topts_settings.m also set topts.set_tracegas = -1;
@@ -442,6 +474,7 @@ for iInd = iXX1 : idX : iXX2
       junk = load(driver.anomalyinfo.datafile,'LatBin','LonBin');
       driver.iLon = junk.LonBin;
       driver.iLat = junk.LatBin;
+      
     else  %% ~strfind(driver.anomalyinfo.datafile,'_tile_')
 
       %junk = load(driver.anomalyinfo.datafile,'usethese');
@@ -479,10 +512,10 @@ for iInd = iXX1 : idX : iXX2
   driver.iDebugRatesUseNWP = 52; %% use ERA     constructed spectral trends from SARTA
   driver.iDebugRatesUseNWP = -1; %% use AIRS observed spectral trends >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 
-%---------------------------------------------------------------------------
+  %---------------------------------------------------------------------------
   %% need to run this before inputting topts
   change_important_topts_settings  % Override many settings and add covariance matrix
-%------------------------------------------------------------------------
+  %------------------------------------------------------------------------
 
   if exist('SetIXJAC')
     topts.iXJac = Set_IXJac;
@@ -544,9 +577,20 @@ for iInd = iXX1 : idX : iXX2
   % topts.dataset   = +16;   %% (+16) AIRS  4 year quantile dataset, Sergio May 2023    2020/07-2024/06 FULL 04 years, HOT HOT HOT new way of doing quantile iQAX = 3  ************************
   % topts.dataset   = +17;   %% (+17) AIRS 14 year quantile dataset, Sergio May 2023    2002/09-2024/06 FULL 22 years, new way of doing quantile iQAX = 3  ************************
   % topts.dataset   = +18;   %% (+18) AIRS 23 year quantile dataset, Sergio May 2023    2002/09-2025/08 FULL 23 years, new way of doing quantile iQAX = 3  ************************  
-  % topts.dataset   = +19;   %% (+19) AIRS 20 year quantile dataset, Sergio May 2023    2003/01-2022/12 Ryan, FULL 20 years, new way of doing quantile iQAX = 3  ************************  
+  % CATASTROPHIC END, CRASH of Oct 2025
 
-%% eg ia_OorC_DataSet_Quantile = [+0 19 03 -9999]; %% ocb_set = 0 : AIRSL1C obs fit, dataset = 20,  iQuantile = 03   20 year rates, 2003/01-2022/12
+  % RISE OF THE PHOENI March 2026
+  % topts.dataset   = +09;   %% (+ 9) AIRS 20 year quantile dataset, Sergio Oct 2022   2002/09-2022/08 FULL 20 years, new way of doing quantile iQAX = 3  ************************
+  % topts.dataset   = +19;   %% (+19) AIRS 23 year quantile dataset, Sergio May 2023    2002/09-2025/08 FULL 23 years, new way of doing quantile iQAX = 3  ************************  
+  % topts.dataset   = +20;   %% (+20) AIRS 20 year quantile dataset, Sergio May 2023    2003/01-2022/12 Ryan, FULL 20 years, new way of doing quantile iQAX = 3  ************************  
+
+%  %% the dawn of the phoenix chip in June 2026, after the Oct 2025 apocalypse
+%  ia_OorC_DataSet_Quantile = [+1 09 03 -9999]; %% ocb_set = 0 : AIRSL1C obs fit, dataset = 09, iQuantile = 03    20 year rates, 2002/09-2022/08 ERA5 calc Q(0.90-->1)  
+%  ia_OorC_DataSet_Quantile = [+0 09 03 -9999]; %% ocb_set = 0 : AIRSL1C obs fit, dataset = 20, iQuantile = 03    20 year rates, 2002/09-2025/08 AIRS obs Q(0.90-->1) 
+%  ia_OorC_DataSet_Quantile = [+0 20 03 -9999]; %% ocb_set = 0 : AIRSL1C obs fit, dataset = 20, iQuantile = 03    20 year rates, 2003/01-2022/12 AIRS obs Q(0.90-->1) instead of 2002/09 to 2022/08
+%  ia_OorC_DataSet_Quantile = [+0 19 03 -9999]; %% ocb_set = 0 : AIRSL1C obs fit, dataset = 19, iQuantile = 03    23 year rates, 2002/09-2025/08 AIRS obs Q(0.90-->1)    
+
+  %% eg ia_OorC_DataSet_Quantile = [+0 19 03 -9999]; %% ocb_set = 0 : AIRSL1C obs fit, dataset = 20,  iQuantile = 03   20 year rates, 2003/01-2022/12
 
   % topts.dataset   = +30;   %% (+30) AMSU 20 year average dataset, Sergio May 2024    2002/09-2022/08 FULL 20 years, one one quantile (avg), given by Stephen Leroy  ************************
 
@@ -563,10 +607,11 @@ for iInd = iXX1 : idX : iXX2
 
   if ia_OorC_DataSet_Quantile(1) == 2
     %% do the anomalies fast!
-    topts.iaSequential = -1;                                          %% default one gulp, gives good results at poles but bad column water results at tropics!
-    driver.actualanomalyimeStep = jobjunk.localtimestep(iInd-iXX1+1); %% this is used by oem_pkg/rodgers.m --> oem_pkg/common_rodgers_initializations1.m to remove CO2, N20, CH4 etc
-    junk = [iXX1 idX  iXX2 iInd  driver.actualanomalyimeStep];
-    fprintf(1,'     anomaly --- doing iInd = %5i : %2i : %5i; current iInd, iTimestep = %5i %5i \n',junk);
+    topts.iaSequential = -1;                                                %% default one gulp, gives good results at poles but bad column water results at tropics!
+    driver.actualanomalyimeStep = jobjunk.localtimestep(iInd-iXX1+1);       %% this is used by oem_pkg/rodgers.m --> oem_pkg/common_rodgers_initializations1.m to remove CO2, N20, CH4 etc
+    driver.actualbtavgAnomFinalIndex = jobjunk.inputspectrum(iInd-iXX1+1);  %% this is the spectrum to pull out, sahibji
+    junk = [iXX1 idX  iXX2 iInd  driver.actualanomalyimeStep driver.actualbtavgAnomFinalIndex];
+    fprintf(1,'     anomaly --- doing iInd = %5i : %2i : %5i; current iInd, iTimestep = %5i %5i actual btavgAnomFinalIndex %5i\n',junk);
   end
 
   %%%%%%%%%%
@@ -892,8 +937,8 @@ for iInd = iXX1 : idX : iXX2
   elseif topts.ocb_set == 2 & driver.i16daytimestep >= 0 & driver.NorD > 0 %% NIGHT TIME ANOMALIES
     outdir = ['Output/Quantile' num2str(driver.iQuantile,'%02d')];
     driver.outfilename = [outdir  '/test' int2str(iInd) '.mat'];
-
   end
+
   if ~exist(outdir)
     mker = ['!mkdir -p ' outdir];
     eval(mker);
@@ -940,16 +985,16 @@ for iInd = iXX1 : idX : iXX2
     fprintf(1,'A outdir,outname = %s already exists \n',driver.outfilename)    
   end
 
-%---------------------------------------------------------------------------
+  %---------------------------------------------------------------------------
   fprintf(1,'A outdir,outname = %s \n',driver.outfilename)
   % Do the retrieval
 
   if ~exist(driver.outfilename)     
 
-%% if AMSU, ../OSS_AMSU_jacs/example_readjac.m
-%% see https://en.wikipedia.org/wiki/Advanced_microwave_sounding_unit
-%% chid =   [4 : 14];
-%% chcntr = [52.8 53.596 54.4 54.94 55.5 57.290 57.290+0.217 57.290+0.322 57.290+0.333 57.290+0.444 57.290+0.555];
+    %% if AMSU, ../OSS_AMSU_jacs/example_readjac.m
+    %% see https://en.wikipedia.org/wiki/Advanced_microwave_sounding_unit
+    %% chid =   [4 : 14];
+    %% chcntr = [52.8 53.596 54.4 54.94 55.5 57.290 57.290+0.217 57.290+0.322 57.290+0.333 57.290+0.444 57.290+0.555];
 
     wvmoo = driver.jacobian.water_i;
     tmoo = driver.jacobian.temp_i;
@@ -978,11 +1023,21 @@ for iInd = iXX1 : idX : iXX2
     plotaxis2; hl = legend('lowest WVjac','lowest Tjac','ST jac','rateset','location','best');
     pause(0.1);
 
+    %% >>>>>>>>>>>>>>>>>>>>>>>>>
+    %if driver.iTrendOrAnomaly < 0
+    %  error('well is this not the fit???? how come it looks like you alreay called the fits????')
+    %end
     driver = retrieval(driver,aux);
     if oldstyle_removeCO2 < 0
       %% now adjust everything!!!!!
       call_adjustCO2
     end
+    if driver.iTrendOrAnomaly < 0
+      %% see Plotutils/plot_one_latlonbin_fewlays.m
+      very_quick_plot
+      %error('stopping here after anomaly retrieval')
+    end
+    %% >>>>>>>>>>>>>>>>>>>>>>>>>
 
     junk  = load('h2645structure.mat');
     f2645 = junk.h.vchan;
@@ -1001,7 +1056,7 @@ for iInd = iXX1 : idX : iXX2
     disp(' ')
   end
 
-% driver
+  % driver
 
   if ~exist('oem')
     oem = driver.oem;
@@ -1012,7 +1067,7 @@ for iInd = iXX1 : idX : iXX2
     end
   end
 
-%---------------------------------------------------------------------------
+  %---------------------------------------------------------------------------
   % Save retrieval output from this loop
 
   if isfield(topts,'iFixWV_NoFit')
@@ -1068,7 +1123,7 @@ for iInd = iXX1 : idX : iXX2
     end
   end
 
-%%%%   if sum(abs(driver.rateset.rates)) > 0 & ~exist(driver.outfilename)  till Aug 2023
+  %%%%   if sum(abs(driver.rateset.rates)) > 0 & ~exist(driver.outfilename)  till Aug 2023
   if nansum(abs(driver.rateset.rates)) >= 0 & ~exist(driver.outfilename)
     fprintf(1,'saving to %s \n',driver.outfilename)
     save(driver.outfilename,'-struct','driver');
@@ -1078,13 +1133,13 @@ for iInd = iXX1 : idX : iXX2
     fprintf(1,'not saving %s since it already exists\n',driver.outfilename);
    end
 
-%   alld(JOB) = driver;
+  %   alld(JOB) = driver;
 
-%---------------------------------------------------------------------------
-% Some simple output
-   if sum(abs(driver.rateset.rates)) > 0
-     fprintf('Scalar Retrievals from OEM latbin %3i gridpoint %4i \n',JOB,iInd)
-     if topts.co2lays == 1
+  %---------------------------------------------------------------------------
+  % Some simple output
+  if sum(abs(driver.rateset.rates)) > 0
+    fprintf('Scalar Retrievals from OEM latbin %3i gridpoint %4i \n',JOB,iInd)
+    if topts.co2lays == 1
        fprintf(1,'CO2   (ppm)   %5.3f  +- %5.3f \n',driver.oem.finalrates(1),driver.oem.finalsigs(1));
        fprintf(1,'N2O   (ppb)   %5.3f  +- %5.3f \n',driver.oem.finalrates(2),driver.oem.finalsigs(2));
        fprintf(1,'CH4   (ppb)   %5.3f  +- %5.3f \n',driver.oem.finalrates(3),driver.oem.finalsigs(3));
@@ -1100,9 +1155,9 @@ for iInd = iXX1 : idX : iXX2
        fprintf(1,'SST   (K)    %5.3f  +- %5.3f \n',driver.oem.finalrates(8),driver.oem.finalsigs(8));
      end
 
-     %---------------------------------------------------------------------------
-     % Pull interesting variable out for quick look
-     if topts.co2lays == 1
+    %---------------------------------------------------------------------------
+    % Pull interesting variable out for quick look
+    if topts.co2lays == 1
        co2(JOB) = driver.oem.finalrates(1);
        co2_sigs(JOB) = driver.oem.finalsigs(1); 
        n2o(JOB) = driver.oem.finalrates(2); 
@@ -1115,7 +1170,7 @@ for iInd = iXX1 : idX : iXX2
        cfc12_sigs(JOB) = driver.oem.finalsigs(5); 
        sst(JOB) = driver.oem.finalrates(6); 
        sst_sigs(JOB) = driver.oem.finalsigs(6); 
-     elseif topts.co2lays == 3
+    elseif topts.co2lays == 3
        co2(JOB) = driver.oem.finalrates(1);
        co2_sigs(JOB) = driver.oem.finalsigs(1); 
        n2o(JOB) = driver.oem.finalrates(4); 
@@ -1128,92 +1183,16 @@ for iInd = iXX1 : idX : iXX2
        cfc12_sigs(JOB) = driver.oem.finalsigs(7); 
        sst(JOB) = driver.oem.finalrates(8); 
        sst_sigs(JOB) = driver.oem.finalsigs(8); 
-     end
-   end
-
-   % Plot Results
-
-if (driver.iLat-1)*72 + driver.iLon == iDebug
-
-  %disp('Hit return for next latitude'); pause
-  pause(0.1)
-
-  iNumYears = driver.iNumYears;
-  read_fileMean17years
-
-  print_cloud_params(hMean17years,pMean17years,driver.iibin); 
-
-  if ~isfield(pMean17years,'plays')
-    pMean17years = make_rtp_plays(pMean17years);
-  end
-  pMean17yearsx = pMean17years;
-
-  junk = pMean17years.plays(1:101,driver.iibin);
-  for iii = 1 : driver.jacobian.numlays
-    junk2 = driver.jacobian.wvjaclays_used{iii}-6;
-    playsRET(iii) = mean(junk(junk2));
+    end
   end
 
-  pMean17yearsx.stemp(iDebug) = pMean17years.stemp(iDebug) + driver.oem.finalrates(6);
-  junk = driver.oem.finalrates(driver.jacobian.ozone_i);
-    njunk = pMean17years.nlevs(driver.iibin);
-    junk2 = interp1(log10(playsRET(1:length(junk))),junk,log10(pMean17years.plays(1:njunk,driver.iibin)),[],'extrap');
-    bad = find(isnan(junk2) | isinf(junk2)); junk2(bad) = 0;    
-    pMean17yearsx.gas_3(1:njunk,driver.iibin) = pMean17years.gas_3(1:njunk,driver.iibin) .* (1+junk2);
-
-  junk = driver.oem.finalrates(driver.jacobian.temp_i);
-    njunk = pMean17years.nlevs(driver.iibin);
-    junk2 = interp1(log10(playsRET(1:length(junk))),junk,log10(pMean17years.plays(1:njunk,driver.iibin)),[],'extrap');
-    bad = find(isnan(junk2) | isinf(junk2)); junk2(bad) = 0;    
-    pMean17yearsx.ptemp(1:njunk,driver.iibin) = pMean17years.ptemp(1:njunk,driver.iibin) + junk2;
-
-  junk = driver.oem.finalrates(driver.jacobian.water_i);
-    njunk = pMean17years.nlevs(driver.iibin);
-    junk2 = interp1(log10(playsRET(1:length(junk))),junk,log10(pMean17years.plays(1:njunk,driver.iibin)),[],'extrap');
-    bad = find(isnan(junk2) | isinf(junk2)); junk2(bad) = 0;    
-    pMean17yearsx.gas_1(1:njunk,driver.iibin) = pMean17years.gas_1(1:njunk,driver.iibin) .* (1+junk2);
-    semilogy(junk,playsRET(1:length(junk)),'b.-',junk2,pMean17years.plays(1:njunk,driver.iibin)); set(gca,'ydir','reverse');
-    ylim([10 1050]); axx = axis; line([axx(1) axx(2)],[pMean17years.spres(driver.iibin) pMean17years.spres(driver.iibin)]);
-
-  mmw0 = mmwater_rtp(hMean17years,pMean17years);
-  mmwX = mmwater_rtp(hMean17years,pMean17yearsx);
-  fprintf(1,'d(percent mmw)/d(ST) = %8.6f percent mm/K \n',100*(mmwX(driver.iibin)-mmw0(driver.iibin))/mmw0(driver.iibin)/driver.oem.finalrates(6))
-
-  if topts.iNlays_retrieve >= 97
-    %disp('ret to plot retrievals'); pause
-    pause(1)
-    plot_retrieval_latbins
-  else
-    %disp('ret to plot retrievals'); pause
-    pause(1)
-    plot_retrieval_latbins_fewlays
+  % Plot Results
+  if (driver.iLat-1)*72 + driver.iLon == iDebug
+     plot_debug_results
+     error('nnyuk iDebug')
   end
 
-  figure(5); clf
-  plot(f,driver.oem.fitXcomponents); plotaxis2; 
-  if topts.dataset < 30 
-    xlim([640 1640]); 
-    xlabel('AIRS Wavenumber cm-1')
-  else
-    xlabel('AMSU Frequency GHz')
-  end
-  title('Components of fit'); hl = legend('trace gases','ST','WV(z)','T(z)','O3(z)','location','best','fontsize',10);
-  % printarray([aux.pavg; driver.oem.xb(driver.jacobian.water_i)']','[p(water) xb(water)]')
-
-  figure(6); clf
-  if topts.dataset < 30 
-    plot(f,driver.rateset.rates); 
-    xlim([640 1640]); 
-    xlabel('AIRS Wavenumber cm-1')
-  else
-    plot(f,driver.rateset.rates,'.-'); 
-    xlabel('AMSU Frequency GHz')
-  end
-  plotaxis2;     ylabel('dBT/dt [K/yr]')
-
-  error('nnyuk iDebug')
-end
-
+%  error('DEBUG ANOMALIES : : end after one iteration')
 
 end % end of latbin loop
 

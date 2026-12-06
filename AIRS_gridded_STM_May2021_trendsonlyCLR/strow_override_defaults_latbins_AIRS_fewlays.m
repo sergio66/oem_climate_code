@@ -49,7 +49,16 @@ end
 %%         = +6 for CMIP6, -6 for AMIP6
 %%             1 for N, 2 for D
 [driver,settings] = set_driver_rateset_datafile(driver,settings);
-fprintf(1,'[settings.ocb_set settings.descORasc driver.i16daytimestep settings.dataset] = %3i %3i %3i %3i \n',[settings.ocb_set settings.descORasc driver.i16daytimestep settings.dataset])
+
+if driver.iTrendOrAnomaly > 0
+  driver.jac_latbin = -1;
+  driver.jac_indexINSIDEbin = -1;
+  driver.anomalyinfo.latbin = -1;
+  driver.anomalyinfo.lonbin = -1;
+  fprintf(1,'[TREND settings.ocb_set settings.descORasc driver.i16daytimestep settings.dataset latbin lonbin] = %3i %3i %3i %3i %2i %2i\n',[settings.ocb_set settings.descORasc driver.i16daytimestep settings.dataset driver.jac_latbin driver.jac_indexINSIDEbin])
+else driver.iTrendOrAnomaly < 0
+  fprintf(1,'[ANOM  settings.ocb_set settings.descORasc driver.i16daytimestep settings.dataset latbin lonbin] = %3i %3i %3i %3i %2i %2i\n',[settings.ocb_set settings.descORasc driver.i16daytimestep settings.dataset driver.anomalyinfo.latbin driver.anomalyinfo.lonbin])
+end
 fprintf(1,' <<< driver.rateset.datafile >>> = %s \n',driver.rateset.datafile)
 
 % Lag-1 correlation file; if using rate least-squares errors
@@ -266,6 +275,19 @@ end
 [mm,nn] = size(xb);
 if nn > 1
   xb = xb(:,driver.iibin);
+end
+
+%if settings.set_tracegas == 1 & settings.co2lays == 1 & driver.i16daytimestep > 0
+%  xb(6) =   driver.rateset.rates(1520);
+%end
+
+str = 'FINAL : driver.iTrendOrAnomaly ';
+junk = [driver.iTrendOrAnomaly settings.ocb_set settings.descORasc driver.i16daytimestep settings.dataset driver.anomalyinfo.latbin driver.anomalyinfo.lonbin  xb(1) xb(2) xb(3)];
+fprintf(1,'driver.JOB = %5i %s = %2i \n settings.ocb_set settings.descORasc driver.i16daytimestep settings.dataset = %3i %3i %3i %3i \n latbin lonbin = (%2i,%2i) \n co2(0) ch4(0) n2o(0) = %8.6f %8.6f %8.6f \n',driver.JOB,str,junk);
+if driver.iTrendOrAnomaly < 0
+  fprintf(1,'JOB = %3i using spectrum %6i of anom.btavgAnomFinal in driver.rateset.datafile \n',driver.JOB,driver.actualbtavgAnomFinalIndex)
+  quickestimate_CO2 = driver.i16daytimestep *16/365*2.2;
+  fprintf(1,'timestep = %4i at 16 days/timestep ..... at 2.2 ppm/year estimate %8.6f ppm CO2 anomaly while code is using %8.6f ppm \n',driver.i16daytimestep,quickestimate_CO2,xb(1))
 end
 
 %%%%%%%%%%%%%%%%%%%%%%%%%

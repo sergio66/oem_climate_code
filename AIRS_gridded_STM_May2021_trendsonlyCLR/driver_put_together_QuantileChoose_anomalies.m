@@ -10,6 +10,8 @@ disp('eg   tile 2345')
 disp('so cannot do eg timeseries of zonally averaged tiles ')
 disp('see eg driver_put_together_QuantileChoose_anomalies_zonalavg.m for that')
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 %% see also /home/sergio/MATLABCODE/oem_pkg_run/AIRS_gridded_STM_May2021_trendsonlyCLR/SyntheticTimeSeries_ERA5_AIRSL3_CMIP6/plot_check_WV_T_RH_CMIP6_geo_and_spectral_rates2.m
 %% https://www.arm.gov/publications/proceedings/conf05/extended_abs/mlawer_ej.pdf
 RRTM_bands0 = [10 250 500 630 700 820 980 1080 1180 1390 1480 1800 2080 2250 2380 2600 3000];
@@ -25,8 +27,18 @@ RRTM_bands = RRTM_bands0(4:end);
 dirCode = '/home/sergio/MATLABCODE/oem_pkg_run_sergio_AuxJacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/';
 dirData = '/home/sergio/MATLABCODE/oem_pkg_run_sergio_AuxJacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/DATAObsStats_StartSept2002_CORRECT_LatLon/';
 
+dirCode = '/home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/';
+dirData = '/home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/DATAObsStats_StartSept2002_CORRECT_LatLon/';
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-disp('see /home/sergio/MATLABCODE/oem_pkg_run_sergio_AuxJacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/driver_bt1231_timeseries_YY0MM0DD0_YYEMMEDDE_0001_4608.m')
+
+latS = 36; latE = 64;
+latS = 01; latE = 64;
+
+disp('see /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/driver_bt1231_timeseries_YY0MM0DD0_YYEMMEDDE_0001_4608.m')
+disp('ls -lt /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/driver_bt1231_timeseries_YY0MM0DD0_YYEMMEDDE_0001_4608.m')
+disp('-rw-rw-r-- 1 sergio pi_sergio 7221 Sep  3 13:24 /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/driver_bt1231_timeseries_YY0MM0DD0_YYEMMEDDE_0001_4608.m')
+
 disp('see Mitchell_Goldberg-Dissertation.pdf for list of chans : wget https://aosc.umd.edu/sites/default/files/dissertations-theses/Mitchell%20Goldberg-Dissertation.pdf')
 
   disp('Fig 5.8        667.766 cm-1       1 mb')
@@ -57,12 +69,15 @@ load h2645structure.mat
 iNumYears = 20;    iNumAnomTimeSteps = 454; % 365/16 = 22.8125; floor(iNumYears*22.8125 - 2) = 454!!!! (about 23 timesteps/year, 2 are missing because of missing AIRS data)
 iNumYears = 21.75; iNumAnomTimeSteps = 496; % 365/16 = 22.8125; floor(iNumYears*22.8125 - 2) = 498!!!! (about 23 timesteps/year, 2 are missing because of missing AIRS data)
 iNumYears = 22;    iNumAnomTimeSteps = 500; % 365/16 = 22.8125; floor(iNumYears*22.8125 - 2) = 500!!!! (about 23 timesteps/year, 2 are missing because of missing AIRS data)
-iNumYears = 25;    iNumAnomTimeSteps = 525; % 365/16 = 22.8125; floor(iNumYears*22.8125 - 2) = 526!!!! (about 23 timesteps/year, 2 are missing because of missing AIRS data)
+iNumYears = 23;    iNumAnomTimeSteps = 525; % 365/16 = 22.8125; floor(iNumYears*22.8125 - 2) = 527!!!! (about 23 timesteps/year, 2 are missing because of missing AIRS data)
 
-iQAX = input('Enyter iQAX [1,3,4] 3=default : ');
+iQAX = input('Enter iQAX [1,3,4] 3=default : ');
 if length(iQAX) == 0
   iQAX = 3;
 end
+
+iClrorCld = +1;
+iClrorCld = -1;
 
 iCnt = 0;
 for jj = 1 : 64
@@ -78,7 +93,7 @@ for jj = 1 : 64
     elseif iNumYears == 22
       fname = ['LatBin' num2str(jj,'%02d') '/LonBin' num2str(ii,'%02d') '/iQAX_' num2str(iQAX) '_fits_LonBin' num2str(ii,'%02d') '_LatBin' num2str(jj,'%02d')];
       fname = [dirData fname '_V1_Anomaly_TimeSteps502.mat'];
-    elseif iNumYears == 25
+    elseif iNumYears == 23
       fname = ['LatBin' num2str(jj,'%02d') '/LonBin' num2str(ii,'%02d') '/iQAX_' num2str(iQAX) '_fits_LonBin' num2str(ii,'%02d') '_LatBin' num2str(jj,'%02d')];
       fname = [dirData fname '_V1_Anomaly_TimeSteps525.mat'];
     else
@@ -93,18 +108,22 @@ end
 fprintf(1,'found %4i of 4608 anomaly files that look like %s \n',sum(iaFound),fname);
 disp(' ')
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 %% Readme_Anomaly_TWP_lat35_lon66
 iTWP = (35-1)*72 + 66;
 
-iHuge = -1;
-iHuge = +1;
-iHuge = input('Enter (-1/default) save one channel, all tiles, all timesteps or (+1) save all channels, all tiles, all timesteps (huge memory) or (+2) save f < 1650 cm-1, all timesteps (+3) 450 good channels : ');
-if length(iHuge) == 0
-  iHuge = -1;
-end
+% iHuge = -1;  %% one channel only
+% iHuge = +1;  %% all channels
+% iHuge = +2;  %% f < 1620 cm-1 LW and MW only
+% iHuge = +3;  %% 400 good QA channels
+% iHuge = input('Enter (-1/default) save one channel, all tiles, all timesteps or (+1) save all channels, all tiles, all timesteps (huge memory) or (+2) save f < 1650 cm-1, all timesteps (+3) 450 good channels : ');
+% if length(iHuge) == 0
+%   iHuge = -1;
+% end
+iHuge = +1; %% all channels
 
 do_XX_YY_from_X_Y
-coslat = cos(reshape(YY,4608,1)*pi/180)*ones(1,iNumAnomTimeSteps);
 
 if iHuge > 0
   iDorA = input('+1 Desc/default or -1 Asc : ');
@@ -112,38 +131,50 @@ if iHuge > 0
     iDorA = +1;
   end
 end 
+iDorA = 0; %% both day and night
+iDorA = 1; %% night
+
 iaFound = zeros(size(iaFound));
 
+iNumAnomTimeStepsXYZ = iNumAnomTimeSteps - 2;
+fprintf(1,'iNumAnomTimeSteps = %3i setting iNumAnomTimeStepsXYZ = %3i ---check this, may be wrong pre-declarations!!!! \n',iNumAnomTimeSteps,iNumAnomTimeStepsXYZ)
+
+%% cos64lat = cos(reshape(YY,4608,1)*pi/180)*ones(1,iNumAnomTimeStepsXYZ);
+coslat = cos(reshape(YY,4608,1)*pi/180)*ones(1,iNumAnomTimeStepsXYZ);
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%  4608 tiles * 2345 chan * 600 tim,esteps = 6.4e9 points = 48 Gb
 if iHuge == +1
-  disp('wow : lotsa lotsa memory! making the btanom and fluxanom ....')
+  disp('wow : lotsa lotsa memory! making the btanom and fluxanom .... 48 G')
   if iDorA > 0
-    btanomD = nan(4608,2645,iNumAnomTimeSteps); %% too much memory!
-    fluxanomD = nan(4608,iNumAnomTimeSteps,length(RRTM_bands));
-    btanomTWP_35_66D = nan(2645,iNumAnomTimeSteps);
+    btanomD = nan(4608,2645,iNumAnomTimeStepsXYZ); %% too much memory!
+    fluxanomD = nan(4608,iNumAnomTimeStepsXYZ,length(RRTM_bands));
+    btanomTWP_35_66D = nan(2645,iNumAnomTimeStepsXYZ);
   else
-    btanomA = nan(4608,2645,iNumAnomTimeSteps); %% too much memory!
-    fluxanomA = nan(4608,iNumAnomTimeSteps,length(RRTM_bands));
-    btanomTWP_35_66A = nan(2645,iNumAnomTimeSteps);
+    btanomA = nan(4608,2645,iNumAnomTimeStepsXYZ); %% too much memory!
+    fluxanomA = nan(4608,iNumAnomTimeStepsXYZ,length(RRTM_bands));
+    btanomTWP_35_66A = nan(2645,iNumAnomTimeStepsXYZ);
   end
   monitor_memory_whos
   ind = 1 : 2645;
 elseif iHuge == +2
-  disp('wow : lotsa lotsa memory! making the btanom and fluxanom ....')
+  disp('wow : lotsa lotsa memory! making the btanom and fluxanom for f2645 <= 1620 cm-1....')
   f2645 = instr_chans2645;
   f2645 = h.vchan;
   ind = find(f2645 < 1650); [mean(diff(ind)) std(diff(ind))];
   if iDorA > 0
-    btanomD = nan(4608,length(ind),iNumAnomTimeSteps);  %% lot of memory!
-    fluxanomD = nan(4608,iNumAnomTimeSteps,length(RRTM_bands));
-    btanomTWP_35_66D = nan(2645,iNumAnomTimeSteps);
+    btanomD = nan(4608,length(ind),iNumAnomTimeStepsXYZ);  %% lot of memory!
+    fluxanomD = nan(4608,iNumAnomTimeStepsXYZ,length(RRTM_bands));
+    btanomTWP_35_66D = nan(2645,iNumAnomTimeStepsXYZ);
   else
-    btanomA = nan(4608,length(ind),iNumAnomTimeSteps);  %% lot of memory!
-    fluxanomA = nan(4608,iNumAnomTimeSteps,length(RRTM_bands));
-    btanomTWP_35_66A = nan(2645,iNumAnomTimeSteps);
+    btanomA = nan(4608,length(ind),iNumAnomTimeStepsXYZ);  %% lot of memory!
+    fluxanomA = nan(4608,iNumAnomTimeStepsXYZ,length(RRTM_bands));
+    btanomTWP_35_66A = nan(2645,iNumAnomTimeStepsXYZ);
   end
   monitor_memory_whos
 elseif iHuge == +3
-  disp('wow : lotsa memory! making the btanomD .... ')
+  disp('wow : lotsa memory! making the btanomD for QA channels only (about 400 chans) .... ')
   f2645 = instr_chans2645;
   f2645 = h.vchan;
   ind = get_climateQA_LW_noCFC(h.vchan);
@@ -151,22 +182,26 @@ elseif iHuge == +3
 
   [mean(diff(ind)) std(diff(ind))];
   if iDorA > 0
-    btanomD = nan(4608,length(ind),iNumAnomTimeSteps);  %% lot of memory!
-    fluxanomD = nan(4608,iNumAnomTimeSteps,length(RRTM_bands));
-    btanomTWP_35_66D = nan(2645,iNumAnomTimeSteps);
+    btanomD = nan(4608,length(ind),iNumAnomTimeStepsXYZ);  %% lot of memory!
+    fluxanomD = nan(4608,iNumAnomTimeStepsXYZ,length(RRTM_bands));
+    btanomTWP_35_66D = nan(2645,iNumAnomTimeStepsXYZ);
   else
-    btanomA = nan(4608,length(ind),iNumAnomTimeSteps);  %% lot of memory!
-    fluxanomA = nan(4608,iNumAnomTimeSteps,length(RRTM_bands));
-    btanomTWP_35_66A = nan(2645,iNumAnomTimeSteps);
+    btanomA = nan(4608,length(ind),iNumAnomTimeStepsXYZ);  %% lot of memory!
+    fluxanomA = nan(4608,iNumAnomTimeStepsXYZ,length(RRTM_bands));
+    btanomTWP_35_66A = nan(2645,iNumAnomTimeStepsXYZ);
   end
   monitor_memory_whos
+elseif iHuge < 0
+  disp('iHuge < 0 : just one itsy bitsy channel, so little memory needed ....')
+  btanomD = nan(4608,iNumAnomTimeStepsXYZ);
+  btanomA = nan(4608,iNumAnomTimeStepsXYZ);
+  fluxanomD = nan(4608,iNumAnomTimeStepsXYZ,length(RRTM_bands));
+  fluxanomA = nan(4608,iNumAnomTimeStepsXYZ,length(RRTM_bands));
+  btanomTWP_35_66D = nan(2645,iNumAnomTimeStepsXYZ);
+  btanomTWP_35_66A = nan(2645,iNumAnomTimeStepsXYZ);
 else
-  btanomD = nan(4608,iNumAnomTimeSteps);
-  btanomA = nan(4608,iNumAnomTimeSteps);
-  fluxanomD = nan(4608,iNumAnomTimeSteps,length(RRTM_bands));
-  fluxanomA = nan(4608,iNumAnomTimeSteps,length(RRTM_bands));
-  btanomTWP_35_66D = nan(2645,iNumAnomTimeSteps);
-  btanomTWP_35_66A = nan(2645,iNumAnomTimeSteps);
+  iHuge
+  error('unknow iHuge (1,2,3,-1 required)')
 end
 
 bt1231_D = nan(1,4608);
@@ -244,39 +279,44 @@ end
 iChID = iChIX;
 iChIA = iChIX;
 
-%% fname = '/home/sergio/MATLABCODE/oem_pkg_run_sergio_AuxJacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/DATAObsStats_StartSept2002_CORRECT_LatLon/LatBin64/LonBin72/iQAX_3_fits_LonBin72_LatBin64_V1_200200090001_202200080031_Anomaly_TimeStepsX457.mat'
-%% Look at /home/sergio/MATLABCODE/oem_pkg_run_sergio_AuxJacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/clust_tile_anomalies_quantiles.m
+%% fname = '/home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/DATAObsStats_StartSept2002_CORRECT_LatLon/LatBin64/LonBin72/iQAX_3_fits_LonBin72_LatBin64_V1_200200090001_202200080031_Anomaly_TimeStepsX457.mat'
+%% Look at /home/sergio/git/oem_climate_jacs/TILES_TILES_TILES_MakeAvgCldProfs2002_2020/Code_for_TileTrends/clust_tile_anomalies_quantiles.m
 %%   which loads in   fn_summary = sprintf('../DATAObsStats_StartSept2002_CORRECT_LatLon/LatBin%1$02d/LonBin%2$02d/iQAX_3_summarystats_LatBin%1$02d_LonBin%2$02d_timesetps_001_%3$03d_V1.mat',lati,loni,i16daysSteps);
+
+f2645 = instr_chans2645;
+f2645 = h.vchan;
 
 fprintf(1,'iChIX = 1520 and %04i  --> %8.3f    %8.3f cm-1 \n',iChIX,f2645(1520),f2645(iChIX))
 
-%% this is ireelevant if using ALL channels of f < 620 cm-1 ... but is needed in case using only 480 great channels;
-%% this is ireelevant if using ALL channels of f < 620 cm-1 ... but is needed in case using only 480 great channels;
-%% this is ireelevant if using ALL channels of f < 620 cm-1 ... but is needed in case using only 480 great channels;
+%% this is irrelevant if using ALL channels of f < 620 cm-1 ... but is needed in case using only 480 great channels;
+%% this is irrelevant if using ALL channels of f < 620 cm-1 ... but is needed in case using only 480 great channels;
+%% this is irrelevant if using ALL channels of f < 620 cm-1 ... but is needed in case using only 480 great channels;
 i1231 = find(ind == 1520);
 iXCh  = find(ind == iChIX);
 f_ind = f2645(ind);
 fprintf(1,'f2645(1520)  --> h.vchan(i1231)     : %8.6f %8.6f \n',f2645(1520),h.vchan(ind(i1231)))
 fprintf(1,'f2645(iChIX) --> h.vchan(ind(iXCh)) : %8.6f %8.6f \n',f2645(iChIX),h.vchan(ind(iXCh)))
-%% this is ireelevant if using ALL channels of f < 620 cm-1 ... but is needed in case using only 480 great channels;
-%% this is ireelevant if using ALL channels of f < 620 cm-1 ... but is needed in case using only 480 great channels;
-%% this is ireelevant if using ALL channels of f < 620 cm-1 ... but is needed in case using only 480 great channels;
- 
+%% this is irrelevant if using ALL channels of f < 620 cm-1 ... but is needed in case using only 480 great channels;
+%% this is irrelevant if using ALL channels of f < 620 cm-1 ... but is needed in case using only 480 great channels;
+%% this is irrelevant if using ALL channels of f < 620 cm-1 ... but is needed in case using only 480 great channels;
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 for jj = 1 : 64
   fprintf(1,' \n latbin %2i of 64  will loop over 72 lonbins .... \n',jj);
   figure(1); clf; pcolor(reshape(bt1231_D,72,64)'); title('BT 1231'); shading interp; colorbar; xlabel('LonBin 01-72'); ylabel('LatBin 01-64'); colormap jet; pause(0.1);
   figure(2); clf; pcolor(reshape(btChID_D,72,64)'); title('BT ChID'); shading interp; colorbar; xlabel('LonBin 01-72'); ylabel('LatBin 01-64'); colormap jet; pause(0.1);
-  datime = 2002.75 + (1:iNumAnomTimeSteps)*16/365;
+  datime = 2002.75 + (1:iNumAnomTimeStepsXYZ)*16/365;
 
   if iDorA == +1
-    figure(3); clf; junkjunk = squeeze(btanomD(:,i1231,:));  junkjunk = reshape(junkjunk,72,64,iNumAnomTimeSteps); 
+    figure(3); clf; junkjunk = squeeze(btanomD(:,i1231,:));  junkjunk = reshape(junkjunk,72,64,iNumAnomTimeStepsXYZ); 
                junkjunk = squeeze(nanmean(junkjunk,1)); pcolor(datime,1:64,junkjunk); shading interp; colormap(usa2); colorbar; caxis([-1 +1]*5); title('BT 1231 anom D');
-    figure(4); clf; junkjunk = squeeze(btanomD(:,iXCh,:)); junkjunk = reshape(junkjunk,72,64,iNumAnomTimeSteps); 
+    figure(4); clf; junkjunk = squeeze(btanomD(:,iXCh,:)); junkjunk = reshape(junkjunk,72,64,iNumAnomTimeStepsXYZ); 
                junkjunk = squeeze(nanmean(junkjunk,1)); pcolor(datime,1:64,junkjunk); shading interp; colormap(usa2); colorbar; caxis([-1 +1]*5); title('BT ChID anom D');
   else
-    figure(5); clf; junkjunk = squeeze(btanomA(:,i1231,:));  junkjunk = reshape(junkjunk,72,64,iNumAnomTimeSteps); 
+    figure(5); clf; junkjunk = squeeze(btanomA(:,i1231,:));  junkjunk = reshape(junkjunk,72,64,iNumAnomTimeStepsXYZ); 
                junkjunk = squeeze(nanmean(junkjunk,1)); pcolor(datime,1:64,junkjunk); shading interp; colormap(usa2); colorbar; caxis([-1 +1]*5); title('BT 1231 anom A');
-    figure(6); clf; junkjunk = squeeze(btanomA(:,iXCh,:)); junkjunk = reshape(junkjunk,72,64,iNumAnomTimeSteps); 
+    figure(6); clf; junkjunk = squeeze(btanomA(:,iXCh,:)); junkjunk = reshape(junkjunk,72,64,iNumAnomTimeStepsXYZ); 
                junkjunk = squeeze(nanmean(junkjunk,1)); pcolor(datime,1:64,junkjunk); shading interp; colormap(usa2); colorbar; caxis([-1 +1]*5); title('BT ChID anom A');
   end
   pause(0.1) 
@@ -296,6 +336,9 @@ for jj = 1 : 64
     elseif iNumYears == 22
       fname = ['LatBin' num2str(jj,'%02d') '/LonBin' num2str(ii,'%02d') '/iQAX_' num2str(iQAX) '_fits_LonBin' num2str(ii,'%02d') '_LatBin' num2str(jj,'%02d')];
       fname = [dirData fname '_V1_Anomaly_TimeSteps502.mat'];
+    elseif iNumYears == 23
+      fname = ['LatBin' num2str(jj,'%02d') '/LonBin' num2str(ii,'%02d') '/iQAX_' num2str(iQAX) '_fits_LonBin' num2str(ii,'%02d') '_LatBin' num2str(jj,'%02d')];
+      fname = [dirData fname '_V1_Anomaly_TimeSteps525.mat'];      
     else
       error('unknown iNumYears')
     end
@@ -352,65 +395,33 @@ for jj = 1 : 64
   end    %% loop ii
 end      %% loop jj
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+error('error --- save btanomTWP_35_66A')
 %{
-a = load(fname,'yy_desc','mm_desc','dd_desc','hh_desc','rtime_desc');
-yyD = a.yy_desc;
-mmD = a.mm_desc;
-ddD = a.dd_desc;
-hhD = a.hh_desc;
-rtimeD = a.rtime_desc;
-
-a = load(fname,'yy_asc','mm_asc','dd_asc','hh_asc','rtime_asc');
-yyA = a.yy_asc;
-mmA = a.mm_asc;
-ddA = a.dd_asc;
-hhA = a.hh_asc;
-rtimeA = a.rtime_asc;
-
-comment = 'see driver_put_together_QuantileChoose_anomalies.m';
-if iDorA > 0
-  saver = ['save btanomTWP_35_66_Q' num2str(iQuant,'%02d') '_numyears_' num2str(ceil(iNumYears)) '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) '.mat btanomTWP_35_66D yyD mmD ddD hhD rtimeD comment'];
-elseif iDorA < 0
-  saver = ['save btanomTWP_35_66_Q' num2str(iQuant,'%02d') '_numyears_' num2str(ceil(iNumYears)) '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) '.mat btanomTWP_35_66A yyA mmA ddA hhA rtimeA comment'];
-else
-  saver = ['save btanomTWP_35_66_Q' num2str(iQuant,'%02d') '_numyears_' num2str(ceil(iNumYears)) '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) '.mat btanomTWP_35_66A btanomTWP_35_66D yyD mmD ddD hhD rtimeD comment'];
-end
-ix1519 = find(f2645 >= 1519,1)
-ix1558 = find(f2645 >= 1558,1)
-ix1419 = find(f2645 >= 1419,1)
-ix1231 = find(f2645 >= 1231,1)
-yymmjunk = yyD + (mmD-1)/12 + (ddD-1)/12/30;
-plot(yymmjunk,btanomTWP_35_66D([1520 1861],:)); legend('1231','1419');
-plot(yymmjunk,smooth(btanomTWP_35_66D(1520,:),23),yymmjunk,smooth(btanomTWP_35_66D(1861,:),23),yymmjunk,smooth(btanomTWP_35_66D(2025,:),23)); plotaxis2; legend('1231','1419','1519');
-plot(yymmjunk,smooth(btanomTWP_35_66D(1520,:),5),yymmjunk,smooth(btanomTWP_35_66D(1861,:),5),yymmjunk,smooth(btanomTWP_35_66D(2084,:),5),'linewidth',2); plotaxis2; legend('1231','1419','1558');
-
-mamoo = load('anomaly_tile_2515_timeseries_Q03.mat')
-mamoo.yymm = mamoo.yy + (mamoo.mm-1)/12 + (mamoo.dd-1)/12/30;
-plot(mamoo.yymm,smooth(mamoo.btavgAnomFinal(1520,:),5),mamoo.yymm,smooth(mamoo.btavgAnomFinal(1861,:),5),mamoo.yymm,smooth(mamoo.btavgAnomFinal(2084,:),5),'linewidth',2); plotaxis2; legend('1231','1419','1558');
-
-%% this is HUGE
-%  mazoo = load('/asl/s1/sergio/JUNK/anomaly_ALL_Q03.mat');
-% sum(sum(squeeze(mazoo.btanom(iTWP-1,:,:))-mamoo.btavgAnomFinal))   %% iTWP = 2515, play with 2514 or 2516
-% sum(sum(squeeze(mazoo.btanom(iTWP,:,:))-mamoo.btavgAnomFinal))
-% sum(sum(squeeze(mazoo.btanom(iTWP-1,:,:))-mamoo.btavgAnomFinal))
-% sum(sum(squeeze(mazoo.btanom(iTWP+1,:,:))-mamoo.btavgAnomFinal)) YAY
-
-wazoo = load('/asl/s1/sergio/AIRSPRODUCTS_JACOBIANS/TRP/wgtfcn_jac.mat');
-pcolor(wazoo.fout,1:97,wazoo.jout'); shading interp; xlim([640 1640])
-for pp = 1 : 2378
-  moo = find(
-eval(saver)
+btanomTWP_35_66A  %% create eg <<< ANOM64/btanomALL_D_35_Q03_numyears_23_iNumAnomTimeSteps_525.mat >>>> read in by set_anomaly_info.m
 %}
-error('save btanomTWP_35_66A')
 
 fprintf(1,'\n');
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+%if iDorA > 0
+%  put_together_QuantileChoose_anomalies_plots_AND_save_D
+%else
+%  put_together_QuantileChoose_anomalies_plots_AND_save_A
+%end
+
 if iDorA > 0
-  put_together_QuantileChoose_anomalies_plots_AND_save_D
+  btanomD = permute(btanomD,[3 1 2]);
+  put_together_QuantileChoose_anomalies_plots_AND_save_D_zonalavg
+elseif iDorA > 0
+  btanomA = permute(btanomA,[3 1 2]);
+  put_together_QuantileChoose_anomalies_plots_AND_save_A_zonalavg
 else
-  put_together_QuantileChoose_anomalies_plots_AND_save_A
+  btanomD = permute(btanomD,[3 1 2]);
+  btanomA = permute(btanomA,[3 1 2]);
+  put_together_QuantileChoose_anomalies_plots_AND_save_D_zonalavg
+  put_together_QuantileChoose_anomalies_plots_AND_save_A_zonalavg
 end
 
 disp('just load in the huge mat file with anomalies, and rerun make_globalavg_and_N_average_anomalies.m');  

@@ -8,10 +8,6 @@ addpath0
 % addpath /home/sergio/MATLABCODE/COLORMAP
 % addpath /home/sergio/MATLABCODE/TIME
 
-disp('just load in the huge mat file with anomalies, and rerun stand_alone_make_globalavg_and_N_average_anomalies_zonalavg.m');  
-disp('just load in the huge mat file with anomalies, and rerun stand_alone_make_globalavg_and_N_average_anomalies_zonalavg.m');  
-disp('just load in the huge mat file with anomalies, and rerun stand_alone_make_globalavg_and_N_average_anomalies_zonalavg.m');  
-
 %{ 
 %% these are made by driver_put_together_QuantileChoose_anomalies_zonalavg.m
 
@@ -51,6 +47,10 @@ stand_alone_make_globalavg_and_N_average_anomalies_zonalavg
 %%    first element : integral is 2*pi/2 ~ 3.14        (2*pi for azimuth, and 1/2 for mu du)
 %%    second element : we need 0 to 600 cm-1; the radiance at 600 is typically 120 mW/m2/sr/cm1-1
 %%      so that triangle is 1/2 base height = (1/2) * (600) *  (110/1000) * 2 * pi /2 = 103 W/m2
+
+disp('just load in the huge mat file with anomalies, and rerun stand_alone_make_globalavg_and_N_average_anomalies_zonalavg.m');  
+disp('just load in the huge mat file with anomalies, and rerun stand_alone_make_globalavg_and_N_average_anomalies_zonalavg.m');  
+disp('just load in the huge mat file with anomalies, and rerun stand_alone_make_globalavg_and_N_average_anomalies_zonalavg.m');  
 
 if iDorA > 0
   if ~exist('daysSince2002A')
@@ -334,37 +334,37 @@ look_for_anomalous_UTLS_WV_zonalavg
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%{
+if iDorA == +1
+  yy = yyD; 
+  mm = mmD; 
+  dd = ddD; 
+  hh = hhD; 
+  rtime = rtimeD;
+  fout = ['anomalyD_zonalavg_globalavg_and_' num2str(length(newLatGrid)-1) '_averages_timeseries_Q' num2str(iQuant,'%02d') '_numyears_' num2str(iNumYears,'%6.2f') '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) ];
+else
+  yy = yyA; 
+  mm = mmA; 
+  dd = ddA; 
+  hh = hhA; 
+  rtime = rtimeA;
+  fout = ['anomalyA_zonalavg_globalavg_and_' num2str(length(newLatGrid)-1) '_averages_timeseries_Q' num2str(iQuant,'%02d') '_numyears_' num2str(iNumYears,'%6.2f') '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) ];
+end
+if iQAX == 3
+  fout = [fout '.mat'];                       %% orig, iQAX = 3
+else
+  fout = [fout '_iQAX_' num2str(iQAX) '.mat']; %% new
+end
+comment = 'see driver_put_together_QuantileChoose_anomalies_zonalavg.m --> stand_alone_make_globalavg_and_N_averages_anomalies_zonalavg.m';
+saver = ['save -v7.3 ' fout ' btavgAnomFinal yy mm dd hh rtime comment usethese newLatGrid anomavg'];
+
+error('now do the saving .....')
 iSave = -1; 
 iSave = input('save so that can process anomalies with clust_run_retrieval_setlatbin_AIRS_loop_lonbin.m    -1/+1  : ');
 if iSave > 0
-  if iDorA == +1
-    yy = yyD; 
-    mm = mmD; 
-    dd = ddD; 
-    hh = hhD; 
-    rtime = rtimeD;
-    fout = ['anomalyD_zonalavg_globalavg_and_' num2str(length(newLatGrid)-1) '_averages_timeseries_Q' num2str(iQuant,'%02d') '_numyears_' num2str(iNumYears,'%6.2f') '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) ];
-  else
-    yy = yyA; 
-    mm = mmA; 
-    dd = ddA; 
-    hh = hhA; 
-    rtime = rtimeA;
-    fout = ['anomalyA_zonalavg_globalavg_and_' num2str(length(newLatGrid)-1) '_averages_timeseries_Q' num2str(iQuant,'%02d') '_numyears_' num2str(iNumYears,'%6.2f') '_iNumAnomTimeSteps_' num2str(iNumAnomTimeSteps) ];
-  end
-  if iQAX == 3
-    fout = [fout '.mat'];                       %% orig, iQAX = 3
-  else
-    fout = [fout '_iQAX_' num2str(iQAX) '.mat']; %% new
-  end
-  comment = 'see stand_alone_make_global_avg_and_N_averages_anomalies_zonalavg.m';
-  saver = ['save -v7.3 ' fout ' btavgAnomFinal yy mm dd hh rtime comment usethese newLatGrid anomavg'];
   eval(saver);
   fprintf(1,'saving to %s \n',fout)
   lser = ['! ls -lth ' fout]; eval(lser)
 end
-%}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

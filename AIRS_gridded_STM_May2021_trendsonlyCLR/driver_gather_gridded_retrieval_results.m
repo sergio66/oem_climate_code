@@ -130,7 +130,7 @@ disp('quants for dataset 9,10,11,12     = [0.50 0.80 0.90 0.95 0.97 1.00]');
 disp('quants for dataset 13             = [0.03 0.50 0.97]');
 disp('quants for dataset 14,15,16,17    = [0.50 0.80 0.90 0.95 0.97 1.00]');
 disp('quants for dataset 30 [AMSU only] = [1]');
-dataset = input('Enter \n (+1) Strow 2002/09-2020/08 Q1-16 \n (-1) Sergio 2002/09-2020/08 Q1-16 \n (2) Sergio 2002/09-2021/07 OLD  Q1-16 \n (3) Sergio 2002/09-2021/08 Extreme \n (-3) Sergio 2002/09-2021/08 Mean \n (4) Sergio 2002/09-2021/08 FULL  Q1-16 \n (5) Sergio 2002/09-2014/08 CMIP6  Q1-16 \n (6) Sergio 2012/05-2019/04 CrIS NSR overlap \n (7) Sergio 2002/09-2022/08 20 YEARS \n (8) Sergio 2015/01-2021/12 OCO2 overlap \n (9,10,11,12) Sergio 2002/09-2022/2007/2012/2017/08 20 YEARS new quants iQAX=3 \n (18,19) Sergio 2002/09-2025/08 23 YEARS (20) for Ryan 2003/01-2022/12  \n  new quants iQAX=3  19,20 uses new chip disks \n  :::  [19 = Default] : ');
+dataset = input('Enter \n (+1) Strow 2002/09-2020/08 Q1-16 \n (-1) Sergio 2002/09-2020/08 Q1-16 \n (2) Sergio 2002/09-2021/07 OLD  Q1-16 \n (3) Sergio 2002/09-2021/08 Extreme \n (-3) Sergio 2002/09-2021/08 Mean \n (4) Sergio 2002/09-2021/08 FULL  Q1-16 \n (5) Sergio 2002/09-2014/08 CMIP6  Q1-16 \n (6) Sergio 2012/05-2019/04 CrIS NSR overlap \n (7) Sergio 2002/09-2022/08 20 YEARS \n (8) Sergio 2015/01-2021/12 OCO2 overlap \n (9,10,11,12) Sergio 2002/09-2022/2007/2012/2017/08 20 YEARS new quants iQAX=3 \n (18) Sergio 2002/09-2025/08 23 YEARS \n THEN CATASROPHE IN Oct 2025 \n \n REBIRTH IN March 2026 \n (9) Sergio 2002/09-2022/08 20 YEARS \n (19) Sergio 2002/09-2025/08 23 YEARS \n (20) for Ryan 2003/01-2022/12  \n  new quants iQAX=3  19,20 uses new chip disks \n  :::  [19 = Default] : ');
 if length(dataset) == 0
   dataset = 19;
 end
@@ -690,6 +690,7 @@ if isfield(oem,'spectral_deltan00')
   title('After doing data-sum(jac(i)*startxb(i)')
   ylabel('solid : mean; dashed : std [K/yr]');
   xlabel('Wavenumber cm-1');
+  axis([640 1640 -0.1 +0.1])
 end
 
 %[pMean17years.salti,pMean17years.landfrac] = usgs_deg10_dem(pMean17years.rlat,pMean17years.rlon);
@@ -699,7 +700,10 @@ figure(50); clf; aslmap(50,rlat65,rlon73,smoothn((reshape(era5.trend_stemp',72,6
 junk = find(pMean17years.landfrac == 0); fprintf(1,'SKT rates ocean : ERA5 = %8.4f    UMBC = %8.4f K/yr \n',nanmean(era5.trend_stemp(junk)),nanmean(results(junk,6)))
 junk = find(pMean17years.landfrac == 1); fprintf(1,'SKT rates land  : ERA5 = %8.4f    UMBC = %8.4f K/yr \n',nanmean(era5.trend_stemp(junk)),nanmean(results(junk,6)))
 junk = find(pMean17years.landfrac >= 0); fprintf(1,'SKT rates all   : ERA5 = %8.4f    UMBC = %8.4f K/yr \n',nanmean(era5.trend_stemp(junk)),nanmean(results(junk,6)))
-figure(51); clf; plot(rlat,nanmean(reshape(results(:,6),72,64),1),'b',rlat,nanmean(reshape(era5.trend_stemp(junk),72,64),1),'r','linewidth',2); plotaxis2; xlabel('latitude'); ylabel('dSKT/dt K/yr'); hl = legend('umbc','era5','location','best');
+figure(51); clf; 
+  x1231 = rates(1520,:); x1231 = reshape(x1231,72,64); x1231 = nanmean(x1231,1);
+  plot(rlat,nanmean(reshape(results(:,6),72,64),1),'b',rlat,nanmean(reshape(era5.trend_stemp(junk),72,64),1),'r',rlat,x1231,'k','linewidth',2); 
+  plotaxis2; xlabel('latitude'); ylabel('dSKT/dt K/yr'); hl = legend('umbc','era5','BT1231','location','best');
   disp('ret to continue'); pause
 
 %{

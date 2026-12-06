@@ -1,5 +1,17 @@
-fprintf(1,'will loop through %3i timeteps for %2i latbins .. the timesteps will mark off as "o" for 100 and "." for 10 \n',iNumAnomTimeSteps,iNumAnomTiles)
-iaaFound = nan(iNumAnomTimeSteps,iNumAnomTiles);
+%% some header info
+disp(' ')
+fprintf(1,'iStartOffset = %2i \n',iStartOffset)
+fprintf(1,'iNumAnomTimeSteps,iNumAnomTiles,iNumLay   = %5i %5i %5i \n',iNumAnomTimeSteps,iNumAnomTiles,iNumLay)
+fprintf(1,'iNumAnomTimeSteps * iNumAnomTiles,iNumLay = %5i %5i \n',iNumAnomTimeSteps*iNumAnomTiles,iNumLay)
+printarray(size(resultsT),'size(resultsT)')
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% fprintf(1,'will loop through %3i timeteps for %2i latbins .. the timesteps will mark off as "o" for 100 and "." for 10 \n',iNumAnomTimeSteps,iNumAnomTiles)
+if ~exist('iaaFound')
+  iaaFound = nan(iNumAnomTimeSteps,iNumAnomTiles);
+end
+
 while iDoAgain > 0
   for iix = 1 : iNumAnomTimeSteps    
     for iiy = 1 : iNumAnomTiles
@@ -205,9 +217,15 @@ while iDoAgain > 0
     figure(1);
       pcolor(iaaFound'); shading interp; colorbar; colormap jet;
       title(['iaaFound = ' num2str(sum(iaFound)) '/' num2str(iNumAnomTimeSteps*iNumAnomTiles) ' = ' num2str(100*sum(iaFound)/(iNumAnomTimeSteps*iNumAnomTiles)) ' %']);
-    figure(2); pcolor(reshape(results(:,6),iNumAnomTimeSteps,iNumAnomTiles)'); title('SKT anomaly'); shading interp; colorbar; colormap(usa2); caxis([-1 +1]/250);
+    figure(2); pcolor(reshape(results(:,6),iNumAnomTimeSteps,iNumAnomTiles)'); title('SKT anomaly'); shading interp; colorbar; colormap(usa2); caxis([-1 +1]*2);
       title('SKT anomaly')
+
+    %%%%%%%%%%%%%%%%%%%%%%%%%
+    if iix > 5 & mod(iix,5) == 0
+      quick_zonally_avg_anomaly_T_WV_rates
+    end
     pause(0.1)
+    %%%%%%%%%%%%%%%%%%%%%%%%%
     
   end    %% loop over timesteps
   
@@ -224,6 +242,18 @@ while iDoAgain > 0
   iDoAgain = -1;
 
   if sum(iaFound) < iNumAnomData
+
+    if ~exist('pavg')
+      for iii = 1 : length(jacobian.wvjaclays_used)
+        %iavg = jacobian.wvjaclays_used{iNumLay}-6;
+        iavg = jacobian.wvjaclays_used{iii}-jacobian.wvjaclays_offset;
+        pavg(iii) = mean(plays(iavg));
+      end
+    end
+    if length(pavg) == iNumLay - 1
+      pavg = [pavg 990];
+    end
+    
     if strfind(anomalydatafile,'_tile')
       plot_anomalies_1
     else
@@ -254,3 +284,19 @@ while iDoAgain > 0
     end
   end
 end
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+if ~exist('pavg')
+  for iii = 1 : length(jacobian.wvjaclays_used)
+    %iavg = jacobian.wvjaclays_used{iNumLay}-6;
+    iavg = jacobian.wvjaclays_used{iii}-jacobian.wvjaclays_offset;
+    pavg(iii) = mean(plays(iavg));
+  end
+end
+if length(pavg) == iNumLay - 1
+  pavg = [pavg 990];
+end
+
+quick_zonally_avg_anomaly_T_WV_rates
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

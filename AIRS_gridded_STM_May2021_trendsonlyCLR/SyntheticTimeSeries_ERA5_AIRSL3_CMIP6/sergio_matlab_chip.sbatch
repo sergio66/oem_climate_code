@@ -33,6 +33,24 @@
 #
 #########################################################################
 
+
+## >>>>>>>>>>>>>>>>>>>>>>>>> ########################################################################
+##  
+##  To preempt other users, you need to use...
+##  
+##  #SBATCH --account=pi_strow
+##  #SBATCH --cluster=chip-cpu
+##  #SBATCH --qos=pi_strow
+##  #SBATCH --partition=pi_strow
+##  
+##  These SBATCH flags will allow your job to preempt jobs running from groups
+##  other than pi_strow on c24-52.
+##  
+##  For additional information/examples about contributor preemption, checkout this wiki page:
+##  https://umbc.atlassian.net/wiki/spaces/faq/pages/1249509377/chip+Partitions+and+Usage#Contributors-can-run
+##  
+##  # >>>>>>>>>>>>>>>>>>>>>>>>> ########################################################################
+
 # check stats after running using eg
 # sacct --name=KCARTA_BREAKOUTS --state=CD -S 2016-05-07 --format=elapsed,maxrss
 #

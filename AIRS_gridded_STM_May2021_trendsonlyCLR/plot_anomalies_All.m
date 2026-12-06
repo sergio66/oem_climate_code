@@ -1,4 +1,5 @@
-
+%% some header info
+fprintf(1,'iStartOffset = %2i \n',iStartOffset)
 fprintf(1,'iNumAnomTimeSteps,iNumAnomTiles,iNumLay   = %5i %5i %5i \n',iNumAnomTimeSteps,iNumAnomTiles,iNumLay)
 fprintf(1,'iNumAnomTimeSteps * iNumAnomTiles,iNumLay = %5i %5i \n',iNumAnomTimeSteps*iNumAnomTiles,iNumLay)
 printarray(size(resultsT),'size(resultsT)')
@@ -12,7 +13,7 @@ figure(1); clf; waha = reshape(iaFound,iNumAnomTimeSteps,iNumAnomTiles);
   title([num2str(sum(iaFound(:))) ' / ' num2str(junk)  ' = ' num2str(100*sum(iaFound(:))/junk) ' % made so far']);  
   xlabel('Time'); ylabel('Latitude'); colormap(jett); 
   title('Anomaly Files made')
-figure(2); pcolor(reshape(results(:,6),iNumAnomTimeSteps,iNumAnomTiles)'); title('SKT anomaly'); shading interp; colorbar; colormap(usa2); caxis([-1 +1]/250);
+figure(2); pcolor(reshape(results(:,6),iNumAnomTimeSteps,iNumAnomTiles)'); title('SKT anomaly'); shading interp; colorbar; colormap(usa2); caxis([-1 +1]*2);
   title('SKT anomaly')
 
 get_oni_data
@@ -68,7 +69,7 @@ iFig = iFig + 1; figure(iFig); waha = reshape(resultsWV,iNumAnomTimeSteps,iNumAn
 
 iFig = iFig + 1; figure(iFig); clf
   for ii = 1 : 49
-    P = nanpolyfit(daysSince2002/365,wahaT(ii,:),1); trendTavg(ii) = P(1);
+    P = nanpolyfit(daysSince2002/365,wahaT(ii,:),1);  trendTavg(ii) = P(1);
     P = nanpolyfit(daysSince2002/365,wahaWV(ii,:),1); trendWVavg(ii) = P(1);
   end
   semilogy(trendTavg,pavg,'r',trendWVavg,pavg,'b','linewidth',2); plotaxis2; 
@@ -78,7 +79,7 @@ iFig = iFig + 1; figure(iFig); clf
   subplot(121); semilogy(trendTavg, pavg,'r','linewidth',2); title('Global dT/dt'); set(gca,'ydir','reverse'); plotaxis2; ylim([10 1000])  
   subplot(122); semilogy(trendWVavg,pavg,'b','linewidth',2); title('Global dWVfrac/dt'); set(gca,'ydir','reverse'); plotaxis2; ylim([10 1000])
 
-iFig = iFig + 1; figure(iFig)
+iFig = iFig + 1; figure(iFig); clf
 wah = reshape(results(:,6),iNumAnomTimeSteps,iNumAnomTiles);
 %wah = wah(2:end); %% sometimes have to be careful with this eg GLOBAL followed by 64 latbins
 %pcolor(yymm,rlat(1:end),(reshape(results(iNumAnomTimeSteps+1:end,6),iNumAnomTimeSteps,iNumAnomTiles-1))'); colorbar; 
@@ -87,7 +88,7 @@ caxis([-1 +1]*2); colormap(llsmap5); shading interp; title('Anomaly Stemp(t,lat)
 
 iFig = iFig + 1; figure(iFig); clf; waha = squeeze(nanmean(reshape(resultsT,iNumAnomTimeSteps,iNumAnomTiles,iNumLay),1)); waha = waha'; waha = waha(:,2:length(rlat)+1);
   pcolor(rlat(1:end),pavg,waha);  shading interp; colorbar; set(gca,'ydir','reverse'); title('<UMBC> T(z,lat)');      colormap(llsmap5); caxis([-1 +1]*5)
-iFig = iFig + 1; figure(iFig); waha = squeeze(nanmean(reshape(resultsWV,iNumAnomTimeSteps,iNumAnomTiles,iNumLay),1)); waha = waha';waha = waha(:,2:length(rlat)+1);       
+iFig = iFig + 1; figure(iFig); clf; waha = squeeze(nanmean(reshape(resultsWV,iNumAnomTimeSteps,iNumAnomTiles,iNumLay),1)); waha = waha';waha = waha(:,2:length(rlat)+1);       
   pcolor(rlat(1:end),pavg,waha);  shading interp; colorbar; set(gca,'ydir','reverse'); title('<UMBC> WVfrac(z,lat)'); colormap(llsmap5); caxis([-1 +1]*0.5)
 
 for junk = 6 : 15
@@ -98,28 +99,34 @@ make_T_WV_O3_ST_trends_from_anoms
 
 if simple > 0
   return
+else
+  disp('ret to continue to 3D plots'); pause
 end
 
-%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-clear trendT trendWV
+clear trendTz trendWV
 waha = reshape(resultsT,iNumAnomTimeSteps,iNumAnomTiles,iNumLay);
 for jj = 1 : length(pavg)
   for ii = 1 : length(rlat)-1
     junk = squeeze(waha(:,ii+(iStartOffset-1),jj)); 
-    P = nanpolyfit(daysSince2002/365,junk,1); trendT(ii,jj) = P(1);
+    P = nanpolyfit(daysSince2002/365,junk,1); 
+    trendTz(ii,jj) = P(1);
   end
 end
 waha = reshape(resultsWV,iNumAnomTimeSteps,iNumAnomTiles,iNumLay);
 for jj = 1 : length(pavg)
   for ii = 1 : length(rlat)-1
     junk = squeeze(waha(:,ii+(iStartOffset-1),jj)); 
-    P = nanpolyfit(daysSince2002/365,junk,1); trendWV(ii,jj) = P(1);
+    P = nanpolyfit(daysSince2002/365,junk,1); 
+    trendWV(ii,jj) = P(1);
   end
 end
-trendT  = trendT';
+trendTz = trendTz';
 trendWV = trendWV';
-iFig = iFig + 1; figure(iFig); pcolor(rlat(2:end),pavg,trendT); title('UMBC dT/dt'); colormap(llsmap5); caxis([-1 +1]*0.15); 
+iFig = iFig + 1; figure(iFig); pcolor(rlat(2:end),pavg,trendTz); title('UMBC dT/dt'); colormap(llsmap5); caxis([-1 +1]*0.15); 
   shading interp; colorbar; set(gca,'ydir','reverse'); set(gca,'yscale','log'); ylim([10 1000])
 iFig = iFig + 1; figure(iFig); pcolor(rlat(2:end),pavg,trendWV);title('UMBC dWVfrac/dt'); colormap(llsmap5); caxis([-1 +1]*0.015)
   shading interp; colorbar; set(gca,'ydir','reverse'); set(gca,'yscale','linear'); ylim([100 1000])
@@ -231,16 +238,22 @@ grid on
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 for ii = iFig-4 : iFig
-  figure(ii); xlim([-90 +90]); ylim([2002 2025]); zlim([10 1000]);
+  figure(ii); xlim([-90 +90]); ylim([2002 2025]); zlim([10 1000]); colorbar
 end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-[h,ha,p,pa] = rtpread('/home/sergio/KCARTA/WORK/RUN_TARA/GENERIC_RADSnJACS_MANYPROFILES/RTP/summary_20years_all_lat_all_lon_2002_2022_monthlyERA5.rp.rtp');
+[h,ha,p,pa] = rtpread('/home/sergio/KCARTA/WORK/RUN_TARA/GENERIC_RADSnJACS_MANYPROFILES/RTP/summary_20years_all_lat_all_lon_2002_2022_monthlyERA5.op.rtp');
 p.plays = plevs2plays(p.plevs);
 for ii = 1 : 4608
   palts(:,ii) = meanvaluebin(p.palts(:,ii))/1000;
 end
-[p.salti, p.landfrac] = usgs_deg10_dem(p.rlat,p.rlon);
+
+%[p.salti, p.landfrac] = usgs_deg10_dem(p.rlat,p.rlon);
+  addpath /home/sergio/git/matlabcode/DEM_DigitalELeveationModel
+  [salti,landfrac,gebco] = gdemm_dem_and_imerg_lf(p.rlat,p.rlon);
+  p.landfrac = landfrac;
+  p.salti    = salti;
+
 ii = find(p.landfrac == 0);
 palts = nanmean(palts(:,ii),2);
 plays = nanmean(p.plays(:,ii),2);
@@ -251,6 +264,8 @@ i010 = find(pavg >= 010,1);
 i050 = find(pavg >= 050,1);
 i100 = find(pavg >= 100,1);
 i300 = find(pavg >= 300,1);
+i500 = find(pavg >= 500,1);
+i800 = find(pavg >= 800,1);
 
 i19km = find(havg <= 19,1);
 i27km = find(havg <= 27,1);

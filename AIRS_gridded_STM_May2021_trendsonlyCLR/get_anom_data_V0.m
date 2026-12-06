@@ -1,3 +1,8 @@
+% set_anomaly_info.m sets the anomalydatafile name
+% set_anomaly_info.m sets the anomalydatafile name
+% set_anomaly_info.m sets the anomalydatafile name
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 [mmjunk,nnjunk] = size(anom.avg16_btanom);
 if driver.i16daytimestep > mmjunk
   fprintf(1,'oh oh looking for timestep %3i but there are only %3i data points in anomdata file for latbin %2i \n',driver.i16daytimestep,mmjunk,ix)
@@ -44,12 +49,30 @@ else
     disp('  oh boy, placeholder anom_noise.btn_avg for now')
     disp(' ')    
     l1c_nedt = instr_chans2645('airs',2);
-    %% there are 10000 obs per 16 day tile, half arer day, half are night
-    %% then lets say we take top 10% for clear
-    Nobs = 120000/2 * 0.1;
+    %% there are 12000 obs per 16 day tile, half are day, half are night
+    %% then lets say we take top 10% for clear, we actually take Q3 = 0.99-0.95 == 5% = 0.05
+    %% and then there are 72 lonbins
+    Nobs = 120000/2 * 0.05 * 72;
     anom_noise = l1c_nedt/sqrt(Nobs);
-  end
 
+    %% see get_rates.m
+      %% use the ideas from AIRS stability paper
+      %{
+        %% see driver_put_together_QuantileChoose_trends.m for conversion from mean_BT to NedT(T(\nu))
+        addpath /home/sergio/KCARTA/MATLAB
+        airs_noise = instr_chans2645('airs',2);
+        load h2645structure.mat
+        junk = squeeze(mean_BT(ix,iy,:));
+        junk = nedt_T0_T1(h.vchan,airs_noise,250*ones(h.nchan,1),real(junk));
+        airs_noiseTtrue(ix,iy,:) = junk;
+
+        junk = squeeze(airs_noiseTtrue(ix,iy,:));
+        N = 0.01 * 12000; %% assume 12000 obs per 16 day interval per tile, and d(quantile) ~ 0.01 ... 
+        driver.rateset.unc_rates = junk/sqrt(N);
+      %}
+      %% see driver_put_together_QuantileChoose_trends.m for airs_noiseTtrue
+    
+  end
 
   %% see ../AIRS_new_clear_scan_August2019_AMT2020PAPER/get_rates.m
   % badones = [];;
@@ -62,11 +85,13 @@ else
 
   switch driver.rateset.ocb_set
     case {'obs','tracegas'}
-      driver.rateset.rates = (real(anom.avg16_btanom(driver.i16daytimestep,:)))';        
+      driver.rateset.rates = (real(anom.avg16_btanom(driver.i16daytimestep,:)))';               %%% oops this is a buuuuuuuuuuuuuug till Nov 2026
+      driver.rateset.rates = (real(anom.btavgAnomFinal(:,driver.actualbtavgAnomFinalIndex)));   %%% this is what we need!!!         after Nov 2026                 
+      fprintf(1,'anomaly spectra : loaded in %s and brought in the %5i spectrum out of %5i \n',driver.rateset.datafile,driver.actualbtavgAnomFinalIndex,length(anom.btavgAnomFinal))
       driver.rateset.unc_rates = 0.01*ones(size(driver.rateset.rates)); %%% till june 21, 2019
-      if (iSetType == 1)    
+      if iSetType == 1
         driver.rateset.unc_rates = facx*ones(size(driver.rateset.rates)); %%% after june 21, 2019, yay use facx = 0.0025
-      elseif (iSetType >= 2)
+      elseif iSetType >= 2
         driver.rateset.unc_rates = anom_noise;                            %%% after june 24, 2019
       end
     case {'cal'}
@@ -81,3 +106,4 @@ else
       error('anom for obs + cal only')
   end  
 end
+

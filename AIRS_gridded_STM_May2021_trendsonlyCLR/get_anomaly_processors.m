@@ -18,14 +18,14 @@ if ia_OorC_DataSet_Quantile(1) == 2
     end
     iPreviouslatnumber = latnumber;
     if procnumber == JOB
-      fprintf(1,' <<< input_spectrum_number %4i : locallatbin %2i localtimestep ---> procnumber = %4i -----> %4i clustjob = %03i >>> \n',input_spectrum_number,latnumber,iLocalTimeStep,procnumber,JOB);
+      fprintf(1,' <<< input_spectrum_number %4i : locallatbin %2i localtimestep ---> procnumber = %4i -----> %4i THIS CLUSTJOB = %03i >>> \n',input_spectrum_number,latnumber,iLocalTimeStep,procnumber,JOB);
       junkcnt = junkcnt + 1;
       jobjunk.inputspectrum(junkcnt) = input_spectrum_number;
       jobjunk.latnumber(junkcnt) = latnumber;
       jobjunk.localtimestep(junkcnt) = iLocalTimeStep;
     else
       if junkprevious ~= procnumber
-        fprintf(1,'input_spectrum_number %4i : locallatbin %2i localtimestep ---> procnumber = %4i -----> %4i \n',input_spectrum_number,latnumber,iLocalTimeStep,procnumber);
+        fprintf(1,'input_spectrum_number %4i : locallatbin %2i localtimestep ---> procnumber = %4i -----> CLUSTJOB = %4i \n',input_spectrum_number,latnumber,iLocalTimeStep,procnumber);
         junkprevious = procnumber;
       end
     end 

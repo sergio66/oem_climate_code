@@ -5,15 +5,24 @@ disp('computeERA5_surface_trends.m is calling /home/sergio/MATLABCODE/FIND_TREND
 disp(' ')
 
 %% see eg /home/sergio/MATLABCODE/oem_pkg_run_sergio_AuxJacs/StrowCodeforTrendsAndAnomalies/fit_robust_one_lat.m for lag 1
-addpath /home/sergio/MATLABCODE/oem_pkg_run_sergio_AuxJacs/StrowCodeforTrendsAndAnomalies/
-addpath /asl/matlib/h4tools
+%addpath /home/sergio/MATLABCODE/oem_pkg_run_sergio_AuxJacs/StrowCodeforTrendsAndAnomalies/
+%addpath /asl/matlib/h4tools
 
-[h,ha,p,pa] = rtpread('/home/sergio/KCARTA/WORK/RUN_TARA/GENERIC_RADSnJACS_MANYPROFILES/RTP/summary_19years_all_lat_all_lon_2002_2021_monthlyERA5.rp.rtp');
+[h,ha,p,pa] = rtpread(fERA5);
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 disp('doing surface64 trends ... ')
 
-addpath /asl/matlib/science/
-[salti,p.landfrac] =  usgs_deg10_dem(p.rlat,p.rlon);
+% addpath /asl/matlib/science/
+% [salti,p.landfrac] =  usgs_deg10_dem(p.rlat,p.rlon);
+%
+% driver_makeavgprofile_ERA5_monthly_desc_or_asc_clearonly.m:6:addpath /home/sergio/git/rtpmake/CLUST_RTPMAKE/COMMON_SETTINGS
+% run_sarta_the_avg_of_all.m:3:addpath /home/sergio/git/rtpmake/CLUST_RTPMAKE/COMMON_SETTINGS/
+%
+addpath /home/sergio/git/rtpmake/CLUST_RTPMAKE/COMMON_SETTINGS
+addpath /home/sergio/git/matlabcode/DEM_DigitalELeveationModel/
+% see set_landfrac_using_L1B_L1C_or_usgs.m
+[salti,landfrac,gebco] = gdemm_dem_and_imerg_lf(p.rlat,p.rlon);
 
 xmaskLF = ones(72,64);
 if iAorOorL == 0
@@ -28,7 +37,7 @@ elseif iAorOorL == -1
   xmaskLF = reshape(xmaskLF,72,64);
 end
 
-[i228,~] = size(all.stemp);
+[i228,~] = size(pall.stemp);
 for ii = 1 : i228
   maskLF(ii,:,:) = xmaskLF;
 end
@@ -39,7 +48,7 @@ for ii = 1 : 64
     fprintf(1,'.')
   end
 
-  data = reshape(all.stemp,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii);  
+  data = reshape(pall.stemp,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii);  
   boo = usetime;
   boo = find(iaIndexUse' == 1);
 
@@ -52,7 +61,7 @@ for ii = 1 : 64
     trend64_stemp_lag(ii) = NaN;
    end
     
-  data = reshape(all.TwSurf,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii);  
+  data = reshape(pall.TwSurf,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii);  
   [B, stats] = Math_tsfit_lin_robust(dayOFtime(usetime),data(usetime),4); trend64_TwSurf(ii) = B(2); trend64_TwSurf_err(ii) = stats.se(2);
   k = remove_nan(data);
   if length(k) > 50
@@ -62,7 +71,7 @@ for ii = 1 : 64
     trend64_TwSurf_lag(ii) = NaN;
    end
 
-  data = reshape(all.RHSurf,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii); 
+  data = reshape(pall.RHSurf,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii); 
   [B, stats] = Math_tsfit_lin_robust(dayOFtime(usetime),data(usetime),4); trend64_RHSurf(ii) = B(2); trend64_RHSurf_err(ii) = stats.se(2);
   k = remove_nan(data);
   if length(k) > 50
@@ -72,7 +81,7 @@ for ii = 1 : 64
     trend64_RHSurf_lag(ii) = NaN;
    end
 
-  data = reshape(all.mmw,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii);  
+  data = reshape(pall.mmw,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii);  
   [B, stats] = Math_tsfit_lin_robust(dayOFtime(usetime),data(usetime),4); trend64_mmw(ii) = B(2);    trend64_mmw_err(ii) = stats.se(2);
   k = remove_nan(data);
   if length(k) > 50
@@ -82,7 +91,7 @@ for ii = 1 : 64
     trend64_mmw_lag(ii) = NaN;
    end
 
-  data = reshape(all.olr,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii);  
+  data = reshape(pall.olr,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii);  
   [B, stats] = Math_tsfit_lin_robust(dayOFtime(usetime),data(usetime),4); trend64_olr(ii) = B(2);    trend64_olr_err(ii) = stats.se(2);
   k = remove_nan(data);
   if length(k) > 50
@@ -92,7 +101,7 @@ for ii = 1 : 64
     trend64_olr_lag(ii) = NaN;
    end
 
-  data = reshape(all.olr_clr,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii);  
+  data = reshape(pall.olr_clr,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii);  
   [B, stats] = Math_tsfit_lin_robust(dayOFtime(usetime),data(usetime),4); trend64_olr_clr(ii) = B(2);    trend64_olr_clr_err(ii) = stats.se(2);
   k = remove_nan(data);
   if length(k) > 50
@@ -102,7 +111,7 @@ for ii = 1 : 64
     trend64_olr_clr_lag(ii) = NaN;
    end
 
-  data = reshape(all.ilr,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii);  
+  data = reshape(pall.ilr,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii);  
   [B, stats] = Math_tsfit_lin_robust(dayOFtime(usetime),data(usetime),4); trend64_ilr(ii) = B(2);    trend64_ilr_err(ii) = stats.se(2);
   k = remove_nan(data);
   if length(k) > 50
@@ -112,7 +121,7 @@ for ii = 1 : 64
     trend64_ilr_lag(ii) = NaN;
    end
 
-  data = reshape(all.ilr_clr,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii);  
+  data = reshape(pall.ilr_clr,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii);  
   [B, stats] = Math_tsfit_lin_robust(dayOFtime(usetime),data(usetime),4); trend64_ilr_clr(ii) = B(2);    trend64_ilr_clr_err(ii) = stats.se(2);
   k = remove_nan(data);
   if length(k) > 50
@@ -122,7 +131,7 @@ for ii = 1 : 64
     trend64_ilr_clr_lag(ii) = NaN;
    end
 
-  data = reshape(all.ilr_adj,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii);  
+  data = reshape(pall.ilr_adj,i228,72,64); data = nanmean(maskLF.*data,2); data = data(:,ii);  
   [B, stats] = Math_tsfit_lin_robust(dayOFtime(usetime),data(usetime),4); trend64_ilr_adj(ii) = B(2);    trend64_ilr_adj_err(ii) = stats.se(2);
   k = remove_nan(data);
   if length(k) > 50
@@ -149,7 +158,7 @@ for ii = 1 : 4608
     fprintf(1,'.')
   end
 
-  data = all.stemp(:,ii);   
+  data = pall.stemp(:,ii);   
   [B, stats] = Math_tsfit_lin_robust(dayOFtime(usetime),data(usetime),4); trend_stemp(ii) = B(2);  trend_stemp_err(ii) = stats.se(2);
   k = remove_nan(data);
   if length(k) > 50
@@ -159,7 +168,7 @@ for ii = 1 : 4608
     trend_stemp_lag(ii) = NaN;
    end
     
-  data = all.TwSurf(:,ii);  
+  data = pall.TwSurf(:,ii);  
   [B, stats] = Math_tsfit_lin_robust(dayOFtime(usetime),data(usetime),4); trend_TwSurf(ii) = B(2); trend_TwSurf_err(ii) = stats.se(2);
   k = remove_nan(data);
   if length(k) > 50
@@ -169,7 +178,7 @@ for ii = 1 : 4608
     trend_TwSurf_lag(ii) = NaN;
    end
 
-  data = all.RHSurf(:,ii);  
+  data = pall.RHSurf(:,ii);  
   [B, stats] = Math_tsfit_lin_robust(dayOFtime(usetime),data(usetime),4); trend_RHSurf(ii) = B(2); trend_RHSurf_err(ii) = stats.se(2);
   k = remove_nan(data);
   if length(k) > 50
@@ -179,7 +188,7 @@ for ii = 1 : 4608
     trend_RHSurf_lag(ii) = NaN;
    end
 
-  data = all.mmw(:,ii);     
+  data = pall.mmw(:,ii);     
   [B, stats] = Math_tsfit_lin_robust(dayOFtime(usetime),data(usetime),4); trend_mmw(ii) = B(2);    trend_mmw_err(ii) = stats.se(2);
   k = remove_nan(data);
   if length(k) > 50

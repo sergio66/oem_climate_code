@@ -1,7 +1,15 @@
-% https://www.nature.com/articles/s43247-024-01620-3#data-availability
-% Strong persistent cooling of the stratosphere after the Hunga eruption
-% Matthias Stocker, Andrea K. Steiner, Florian Ladstädter, Ulrich Foelsche & William J. Randel 
-% Communications Earth & Environment volume 5, Article number: 450 (2024) 
+disp('ret to connue to timeseries comparisons around Hunga Tonga'); pause
+
+disp(' ')
+disp('Looking at time series Hunga Tonga time')
+disp('https://www.nature.com/articles/s43247-024-01620-3#data-availability')
+disp(' Strong persistent cooling of the stratosphere after the Hunga eruption')
+disp('   Matthias Stocker, Andrea K. Steiner, Florian Ladstädter, Ulrich Foelsche & William J. Randel')
+disp('   Communications Earth & Environment volume 5, Article number: 450 (2024)')
+disp('Also https://www.nature.com/articles/s43247-026-03216-5')
+disp('  Residence time of Hunga stratospheric water vapour perturbation quantified at 9 years')
+disp('    Xin Zhou, Q Chen, W Feng et al')
+disp('    Communications Earth & Environment volume 7, Article number: 198 (2026)')
 
 iFig = iFig + 1; figure(iFig); clf; pcolor(iaYears,rlat(2:end),squeeze(annualT(:,i19km,:))); shading interp;  colorbar; colormap(cmap); caxis([-1 +1]*4); 
   title('T(t,lat) at 19 km'); xlim([2021.75 2024]); ylim([-1 +1]*50); line([timeHT timeHT],[-1 +1]*50,'color','k','linewidth',2); 
